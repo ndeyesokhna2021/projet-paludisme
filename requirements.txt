@@ -1,0 +1,12 @@
+# Dépendances pour une exécution LOCALE (sur Colab, presque tout est déjà installé)
+torch
+torchvision
+numpy
+pillow
+matplotlib
+pandas
+kagglehub
+ultralytics
+streamlit
+gradio
+reportlab
