@@ -1,4 +1,3 @@
-"""Contrôle qualité d'image : netteté, luminosité, contraste, résolution, calibration."""
 import numpy as np
 import pytest
 from PIL import ImageEnhance, ImageFilter

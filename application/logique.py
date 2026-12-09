@@ -1,9 +1,4 @@
-"""
-logique.py  —  La partie "cerveau" de l'application, SANS aucun code d'affichage.
 
-Séparer la logique (charger les modèles, analyser une image) de l'interface (boutons, couleurs)
-permet de tester l'une sans l'autre et de changer d'interface (Gradio, Streamlit...) facilement.
-"""
 import os
 import sys
 import io
@@ -17,7 +12,6 @@ RACINE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 if RACINE not in sys.path:
     sys.path.insert(0, RACINE)
 
-# --- Fonctionnement HORS LIGNE : on coupe toute télémétrie / vérification réseau avant d'importer les bibliothèques ---
 os.environ.setdefault("YOLO_OFFLINE", "1")
 os.environ.setdefault("GRADIO_ANALYTICS_ENABLED", "False")
 os.environ.setdefault("HF_HUB_OFFLINE", "1")
@@ -47,10 +41,7 @@ def etat_modeles():
 
 
 def info_modele(nom):
-    """
-    Informations de traçabilité d'un modèle ('classifieur' ou 'detecteur') : une empreinte courte
-    (SHA-256 du fichier de poids) qui permet de savoir EXACTEMENT quel modèle a produit un rapport.
-    """
+
     chemin = CHEMIN_CLASSIFIEUR if nom == "classifieur" else CHEMIN_DETECTEUR
     if not os.path.exists(chemin):
         return {"empreinte": ""}
@@ -62,7 +53,6 @@ def info_modele(nom):
 
 
 def charger_classifieur():
-    """Renvoie (modèle, checkpoint). Le checkpoint contient le nom, la taille d'entrée et le seuil."""
     return charger_modele(CHEMIN_CLASSIFIEUR, APPAREIL)
 
 
@@ -72,12 +62,10 @@ def charger_detecteur():
 
 
 def evaluer_qualite(image_pil, type_image, langue="fr"):
-    """Contrôle de qualité d'une image (flou, luminosité, contraste, résolution), avec les seuils calibrés si disponibles."""
     return Q.evaluer_qualite(image_pil, type_image, Q.charger_referentiel(CHEMIN_REFERENTIEL), langue)
 
 
 def analyser_frottis(image_pil, detecteur, confiance=0.25, nom=None):
-    """Détection sur UN frottis : image annotée, comptage, parasitémie, qualité de l'image."""
     image = image_pil.convert("RGB")
     res = predire_frottis(detecteur, image, conf=confiance)
     res["nom"] = nom or "image"
@@ -87,7 +75,6 @@ def analyser_frottis(image_pil, detecteur, confiance=0.25, nom=None):
 
 
 def analyser_cellule(image_pil, modele, ck):
-    """Classification d'une cellule + Grad-CAM + qualité. Renvoie un dictionnaire de résultats."""
     taille, seuil = ck["taille"], ck.get("seuil", 0.5)
     tenseur = preparer_image(image_pil, taille)
     cam, proba = calculer_gradcam(modele, ck["nom"], tenseur, APPAREIL)
@@ -104,10 +91,7 @@ def analyser_cellule(image_pil, modele, ck):
 # Plusieurs images pour un même patient : résultats cumulés
 # ----------------------------------------------------------------------------------------
 def intervalle_wilson(k, n, z=1.96):
-    """
-    Intervalle de confiance à 95 % d'une proportion k/n (méthode de Wilson). Il dit à quel point la parasitémie
-    estimée est INCERTAINE : peu de cellules comptées = intervalle large.
-    """
+
     if n <= 0:
         return 0.0, 0.0
     p = k / n
@@ -118,11 +102,7 @@ def intervalle_wilson(k, n, z=1.96):
 
 
 def agreger(analyses):
-    """
-    Cumule les résultats de plusieurs images d'un même patient (plusieurs champs du frottis).
-    Parasitémie cumulée = total des cellules parasitées / total des cellules détectées (et non la moyenne des
-    pourcentages par image : une image avec peu de cellules ne doit pas peser autant qu'une image riche).
-    """
+
     n_p = sum(a["n_parasitees"] for a in analyses)
     n_s = sum(a["n_saines"] for a in analyses)
     total = n_p + n_s
@@ -140,12 +120,11 @@ def agreger(analyses):
 # ----------------------------------------------------------------------------------------
 # Décision au niveau du PATIENT : dépistage positif / négatif / non concluant
 # ----------------------------------------------------------------------------------------
-# Valeurs INDICATIVES utilisées tant que la règle n'a pas été calibrée (notebook 4, cellule « règle de décision »).
+
 REGLE_PAR_DEFAUT = {"confiance": 0.25, "min_parasitees": 2, "min_cellules": 300, "calibree": False}
 
 
 def charger_regle():
-    """Règle de décision calibrée (resultats/regle_decision.json) ou, à défaut, valeurs indicatives."""
     try:
         with open(CHEMIN_REGLE) as f:
             regle = {**REGLE_PAR_DEFAUT, **json.load(f)}
@@ -156,14 +135,7 @@ def charger_regle():
 
 
 def decider(agregat, regle=None, confiance=None):
-    """
-    Décide du résultat de DÉPISTAGE du patient à partir des images cumulées. Trois issues :
-      - positif        : au moins 'min_parasitees' cellules parasitées détectées ;
-      - négatif        : aucune cellule parasitée ET assez de cellules analysées ('min_cellules') ET images de qualité ;
-      - non concluant  : aucune cellule détectée, trop peu de cellules, détections sous le minimum (cas douteux),
-                         ou toutes les images de mauvaise qualité (un négatif ne serait pas fiable).
-    Les paramètres viennent de la règle calibrée sur la validation (notebook 4). Ce n'est PAS un diagnostic médical.
-    """
+
     regle = regle or charger_regle()
     p, n, k_img = agregat["n_parasitees"], agregat["total"], agregat["n_images"]
     kmin, minc = regle["min_parasitees"], regle["min_cellules"]
@@ -208,10 +180,7 @@ VERSION_FICHE = 1
 
 
 def creer_fiche_suivi(agregat, patient, confiance, empreinte="", decision=None):
-    """
-    Fiche de suivi : résumé chiffré d'une analyse, à conserver pour la comparer plus tard à une analyse ultérieure.
-    Elle ne contient AUCUNE image, ni les notes cliniques. Conseil : utiliser un identifiant plutôt que le nom du patient.
-    """
+
     p = patient or {}
     return {
         "type": TYPE_FICHE, "version": VERSION_FICHE,
@@ -253,7 +222,6 @@ def lire_fiche(contenu):
 
 
 def _date_fiche(fiche):
-    """Date servant à ordonner les fiches : date du prélèvement (jj/mm/aaaa) si valide, sinon date de l'analyse."""
     texte = str(fiche.get("patient", {}).get("date_prelevement", "")).strip()
     try:
         return datetime.datetime.strptime(texte, "%d/%m/%Y"), "prelevement"
@@ -262,10 +230,7 @@ def _date_fiche(fiche):
 
 
 def comparer_fiches(fiches):
-    """
-    Compare des analyses successives. Renvoie les lignes triées par date, les variations entre analyses consécutives
-    et des alertes (codes). Une variation n'est dite 'nette' que si les intervalles de confiance NE se chevauchent PAS.
-    """
+
     lignes = []
     for f in fiches:
         date, source = _date_fiche(f)

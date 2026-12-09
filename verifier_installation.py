@@ -1,11 +1,4 @@
-"""
-verifier_installation.py  —  Vérifie en quelques secondes que l'ordinateur est prêt à faire tourner l'application.
 
-Usage :  python verifier_installation.py                      (vérification complète, après l'entraînement)
-         python verifier_installation.py --avant-entrainement  (les modèles .pt ne sont pas encore requis)
-Contrôle : version de Python, bibliothèques installées, modèles entraînés présents, génération d'un PDF de test.
-Code de sortie 0 = tout est prêt ; 1 = au moins un point bloquant (les lignes marquées ECHEC).
-"""
 import os
 import sys
 import importlib

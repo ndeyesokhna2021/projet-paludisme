@@ -1,9 +1,3 @@
-"""
-textes.py  —  Tous les textes des rapports, en FRANÇAIS et en ANGLAIS.
-
-Utilisation :  t("en", "sec_resultat")   ou   t("fr", "note_cumul", k=3, n=240, lo=1.2, hi=3.4)
-Pour ajouter une langue : ajouter un nouveau dictionnaire dans TEXTES avec exactement les mêmes clés.
-"""
 
 LANGUES = {"fr": "Français", "en": "English"}
 

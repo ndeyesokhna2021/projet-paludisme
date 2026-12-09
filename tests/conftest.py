@@ -1,4 +1,3 @@
-"""Fixtures communes : environnement isolé pour chaque test, fausses images, faux détecteur (aucun réseau, aucun GPU)."""
 import io
 import os
 import sys
@@ -14,14 +13,12 @@ if RACINE not in sys.path:
 
 @pytest.fixture(autouse=True)
 def environnement_isole(monkeypatch):
-    """Limites par défaut pour chaque test (les variables d'environnement éventuelles de la machine sont ignorées)."""
     for nom in ("MAX_IMAGES", "MAX_UPLOAD_MB", "MAX_PIXELS_MILLIONS"):
         monkeypatch.delenv(nom, raising=False)
     yield
 
 
 def fabriquer_png(largeur=240, hauteur=200, graine=0, format_image="PNG"):
-    """Fausse image de frottis : fond rose, cellules rondes, textures (pour que la netteté soit mesurable)."""
     rng = np.random.RandomState(graine)
     image = Image.new("RGB", (largeur, hauteur), (225, 200, 210))
     dessin = ImageDraw.Draw(image)
@@ -40,7 +37,6 @@ def png_octets():
     return fabriquer_png()
 
 
-# ---- faux détecteur YOLO : réponses connues d'avance, interface identique à celle d'Ultralytics ----
 class _Tenseur:
     def __init__(self, a):
         self.a = np.array(a)
@@ -66,7 +62,6 @@ class _Resultat:
 
 
 class FauxDetecteur:
-    """Détecte toujours `n_para` cellules parasitées (confiance 0,9) et `n_saines` cellules saines (confiance 0,8)."""
 
     def __init__(self, n_para=2, n_saines=8):
         self.n_para, self.n_saines = n_para, n_saines
@@ -84,7 +79,6 @@ def faux_detecteur():
     return FauxDetecteur()
 
 
-# ---- faux jeu BBBC041 (structure identique au vrai : training.json / test.json + dossier images) ----
 def fabriquer_bbbc041(parent, n_train=20, n_test=6, graine=0):
     import json
     import random

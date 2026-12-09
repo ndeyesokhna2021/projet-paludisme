@@ -1,4 +1,3 @@
-"""Rapports PDF et texte (frottis multi-images, cellule, suivi), en français et en anglais."""
 import io
 
 import numpy as np

@@ -1,17 +1,4 @@
-"""
-gradcam.py  —  Grad-CAM : voir OÙ le modèle regarde pour prendre sa décision.
 
-Principe (en 4 étapes) :
-  1. On fait passer l'image dans le réseau et on récupère les cartes de caractéristiques A
-     de la dernière couche convolutive (chaque carte = un type de motif détecté).
-  2. On calcule le gradient du score "parasitée" par rapport à ces cartes : il dit à quel
-     point chaque carte a contribué à la décision.
-  3. On moyenne chaque gradient -> un POIDS par carte. On fait la somme pondérée des cartes.
-  4. On garde les valeurs positives (ReLU), on normalise entre 0 et 1 et on agrandit
-     jusqu'à la taille de l'image : c'est la carte de chaleur (rouge = zone importante).
-Si la zone rouge est sur le parasite, le modèle "regarde au bon endroit". Si elle est sur le
-bord ou le fond, le modèle a peut-être appris un raccourci : très utile pour l'analyse critique.
-"""
 import numpy as np
 import torch
 import torch.nn.functional as F
@@ -22,11 +9,7 @@ from .donnees import denormaliser
 
 
 def calculer_gradcam(modele, nom_modele, tenseur_image, device):
-    """
-    tenseur_image : tenseur (3,H,W) déjà normalisé (voir donnees.preparer_image).
-    Renvoie (carte de chaleur numpy (H,W) entre 0 et 1, probabilité d'être parasitée).
-    À appeler HORS de torch.no_grad() (on a besoin des gradients).
-    """
+
     modele.eval()
     couche = couche_cible_gradcam(modele, nom_modele)
     stock = {}
@@ -54,20 +37,14 @@ def calculer_gradcam(modele, nom_modele, tenseur_image, device):
 
 
 def superposer_heatmap(image_rgb, cam, alpha=0.45):
-    """
-    image_rgb : tableau (H,W,3) entre 0 et 1 ; cam : (H,W) entre 0 et 1.
-    Renvoie une image (H,W,3) uint8 : l'image avec la carte de chaleur par-dessus.
-    """
+
     couleurs = matplotlib.colormaps["jet"](cam)[..., :3]      # colormap bleu -> rouge
     melange = (1 - alpha) * image_rgb + alpha * couleurs
     return (np.clip(melange, 0, 1) * 255).astype(np.uint8)
 
 
 def grille_gradcam(modele, nom_modele, elements, taille, device, titres=None, colonnes=4):
-    """
-    Affiche pour chaque image : l'originale (ligne du haut) et Grad-CAM (ligne du dessous).
-    elements : liste de (chemin, label).
-    """
+
     import matplotlib.pyplot as plt
     from PIL import Image
     from .donnees import preparer_image

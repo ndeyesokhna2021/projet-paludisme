@@ -1,10 +1,4 @@
-"""
-Garde-fous du cahier des charges, verrouillés par des tests :
-  1. ZÉRO authentification et ZÉRO API dans le code de l'application ;
-  2. ZÉRO appel réseau à l'exécution : le test SIMULE un ordinateur sans internet (toute tentative de connexion est interceptée
-     et comptée) et vérifie qu'il y en a zéro. Cela prouve que l'application n'a pas besoin d'internet et n'envoie rien
-     à l'extérieur ; avec le Wi-Fi activé, elle se comporte de façon identique.
-"""
+
 import os
 import re
 import socket

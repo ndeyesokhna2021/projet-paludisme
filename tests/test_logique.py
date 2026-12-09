@@ -1,4 +1,3 @@
-"""Logique métier : intervalle de Wilson, cumul pondéré, fiches de suivi, comparaison, règle de décision patient."""
 import json
 
 import numpy as np

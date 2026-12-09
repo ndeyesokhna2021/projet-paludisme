@@ -1,16 +1,4 @@
-"""
-entrainement.py  —  La boucle d'entraînement.
 
-Une ÉPOQUE = le modèle voit une fois toutes les images d'entraînement.
-À chaque batch :
-   1. le modèle fait une prédiction (forward)
-   2. on mesure l'erreur avec la fonction de perte (BCEWithLogitsLoss)
-   3. on calcule les gradients (backward) : "dans quel sens corriger chaque poids ?"
-   4. l'optimiseur (Adam) met à jour les poids
-Après chaque époque, on mesure la perte sur la VALIDATION (images jamais utilisées pour apprendre).
-Si elle ne s'améliore plus pendant 'patience' époques -> arrêt anticipé (early stopping),
-et on garde les meilleurs poids : c'est la protection contre le sur-apprentissage.
-"""
 import os
 import json
 import time
@@ -24,7 +12,6 @@ from .modeles import (construire_modele, geler_backbone, sauvegarder_modele)
 
 
 def fixer_graine(graine=42):
-    """Rend les expériences reproductibles (mêmes tirages aléatoires à chaque lancement)."""
     random.seed(graine)
     np.random.seed(graine)
     torch.manual_seed(graine)
@@ -66,10 +53,7 @@ def evaluer_une_epoque(modele, loader, critere, device):
 
 def entrainer(modele, loaders, device, epochs, lr, chemin_sauvegarde, nom_modele, taille,
               patience=4, poids_decay=1e-4):
-    """
-    Entraîne le modèle, sauvegarde le MEILLEUR (plus faible perte de validation) dans
-    'chemin_sauvegarde', recharge ces meilleurs poids à la fin et renvoie l'historique.
-    """
+
     critere = nn.BCEWithLogitsLoss()                 # perte adaptée à la classification binaire
     parametres = [p for p in modele.parameters() if p.requires_grad]   # uniquement ceux qui apprennent
     optimiseur = torch.optim.Adam(parametres, lr=lr, weight_decay=poids_decay)
@@ -114,12 +98,7 @@ def entrainer(modele, loaders, device, epochs, lr, chemin_sauvegarde, nom_modele
 
 def lancer_experience(nom, loaders, device, dossier_modeles, taille,
                       epochs_tete=3, epochs_ft=8, epochs_scratch=15):
-    """
-    Lance l'entraînement complet d'un modèle.
-      - simple_cnn : un seul entraînement depuis zéro.
-      - modèles pré-entraînés : PHASE A (tête seule, lr=1e-3) puis PHASE B (fine-tuning, lr=1e-4).
-    Sauvegarde 'clf_<nom>.pt' (poids) et 'hist_<nom>.json' (courbes) dans dossier_modeles.
-    """
+
     fixer_graine(42)
     modele = construire_modele(nom, pretrained=True).to(device)
     chemin = os.path.join(dossier_modeles, f"clf_{nom}.pt")

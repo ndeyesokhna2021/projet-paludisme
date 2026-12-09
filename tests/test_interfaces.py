@@ -1,4 +1,3 @@
-"""Interfaces Streamlit (parcours complets, test automatisé de l'application) et Gradio (fonctions appelées directement)."""
 import json
 import os
 
@@ -16,7 +15,6 @@ CHEMIN_APP = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file
 
 @pytest.fixture
 def systeme(tmp_path, monkeypatch):
-    """Faux modèles + dossier de résultats temporaire : l'interface réelle tourne sans GPU ni fichiers .pt."""
     from src import modeles
     resultats = tmp_path / "resultats"
     for d in ("exemples_frottis", "exemples_cellules", "figures"):

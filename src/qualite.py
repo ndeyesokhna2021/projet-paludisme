@@ -1,15 +1,4 @@
-"""
-qualite.py  —  Contrôle automatique de la QUALITÉ d'une image avant analyse (vision par ordinateur classique).
 
-Une image floue, trop sombre ou trop claire donne des résultats peu fiables. Ce module mesure :
-  - la NETTETÉ  : variance du Laplacien (un filtre qui réagit aux contours ; image floue = peu de contours = variance faible),
-  - la LUMINOSITÉ : moyenne des niveaux de gris,
-  - le CONTRASTE  : écart-type des niveaux de gris,
-  - la RÉSOLUTION : taille de l'image.
-Les seuils d'alerte peuvent être CALIBRÉS sur vos propres images d'entraînement (notebooks 1 et 4) : on retient
-les valeurs "extrêmes" (2 % les plus basses / hautes) observées sur des images normales. Sans calibration, des seuils
-indicatifs par défaut sont utilisés. Ce contrôle est un AVERTISSEMENT, jamais un blocage.
-"""
 import json
 import os
 import random
@@ -17,10 +6,8 @@ import random
 import numpy as np
 from PIL import Image
 
-# Plus grand côté (en pixels) auquel on ramène l'image avant de mesurer : rend la mesure comparable d'une image à l'autre
 COTE_MESURE = {"frottis": 800, "cellule": 128}
 
-# Seuils indicatifs utilisés si aucun référentiel calibré n'est disponible
 SEUILS_PAR_DEFAUT = {
     "frottis": {"nettete_min": 10.0, "lum_min": 60.0, "lum_max": 225.0, "contraste_min": 15.0, "cote_min": 500},
     "cellule": {"nettete_min": 10.0, "lum_min": 40.0, "lum_max": 225.0, "contraste_min": 10.0, "cote_min": 0},
@@ -69,11 +56,7 @@ def mesurer(image_pil, type_image="frottis"):
 
 
 def calibrer(chemins, type_image="frottis", n_max=200, graine=42):
-    """
-    Calcule des seuils à partir d'images NORMALES (par exemple le jeu d'entraînement).
-    On retient les 2 % extrêmes, avec une MARGE DE SÉCURITÉ (30 % sur la netteté, 10 % sur la luminosité,
-    20 % sur le contraste) pour éviter les fausses alertes quand l'échantillon de calibration est petit.
-    """
+
     rng = random.Random(graine)
     chemins = list(chemins)
     if len(chemins) > n_max:
@@ -90,7 +73,6 @@ def calibrer(chemins, type_image="frottis", n_max=200, graine=42):
 
 
 def sauvegarder_referentiel(chemin, type_image, seuils):
-    """Ajoute (ou met à jour) les seuils d'un type d'image dans le fichier JSON de référentiel."""
     donnees = charger_referentiel(chemin) or {}
     donnees[type_image] = seuils
     os.makedirs(os.path.dirname(chemin), exist_ok=True)
@@ -99,7 +81,6 @@ def sauvegarder_referentiel(chemin, type_image, seuils):
 
 
 def charger_referentiel(chemin):
-    """Lit le référentiel de qualité (dictionnaire) ou renvoie None s'il n'existe pas ou est illisible."""
     try:
         with open(chemin) as f:
             return json.load(f)
@@ -108,11 +89,7 @@ def charger_referentiel(chemin):
 
 
 def evaluer_qualite(image_pil, type_image="frottis", referentiel=None, langue="fr"):
-    """
-    Évalue une image. Renvoie :
-      mesures, codes d'avertissement, messages lisibles (dans la langue demandée),
-      niveau ('bon' ou 'attention') et 'calibre' (True si les seuils viennent de VOS images).
-    """
+
     seuils = (referentiel or {}).get(type_image) or SEUILS_PAR_DEFAUT[type_image]
     calibre = bool(seuils.get("calibre", False))
     m = mesurer(image_pil, type_image)

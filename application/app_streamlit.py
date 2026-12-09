@@ -1,16 +1,4 @@
-"""
-app_streamlit.py  —  Interface web soignée du système d'aide au dépistage du paludisme (Streamlit).
 
-Lancement en local (depuis le dossier du projet) :
-    streamlit run application/app_streamlit.py
-Lancement sur Colab : voir notebooks/05_application_demo.ipynb
-
-4 onglets :
-  1. Frottis complet   : détection YOLO, comptage, parasitémie, téléchargement du résultat
-  2. Cellule isolée    : classification + carte de chaleur Grad-CAM
-  3. Performances      : tableaux et figures issus de VOS exécutions (lus dans resultats/)
-  4. À propos          : méthode, données, limites
-"""
 import os
 import sys
 import json
@@ -30,9 +18,7 @@ from application import validation
 from application.version import VERSION
 from application.textes import LANGUES
 
-# --------------------------------------------------------------------------------------
-# Configuration de la page (doit être la PREMIÈRE commande Streamlit)
-# --------------------------------------------------------------------------------------
+
 st.set_page_config(page_title="Dépistage du paludisme — IA", page_icon="🔬", layout="wide")
 
 CSS = """
@@ -125,9 +111,6 @@ def kpi(valeur, libelle, couleur):
     return f'<div class="kpi" style="--c:{couleur}"><div class="val">{valeur}</div><div class="lab">{libelle}</div></div>'
 
 
-# --------------------------------------------------------------------------------------
-# Chargement des modèles (mis en cache : chargés une seule fois)
-# --------------------------------------------------------------------------------------
 @st.cache_resource(show_spinner=False)
 def get_classifieur():
     return L.charger_classifieur()
@@ -139,20 +122,18 @@ def get_detecteur():
 
 
 ETAT = L.etat_modeles()
-REGLE = L.charger_regle()      # règle de décision patient (calibrée par le notebook 4, sinon valeurs indicatives)
+REGLE = L.charger_regle()
 
 
 @st.cache_resource(show_spinner=False)
 def get_info_modele(nom):
-    return L.info_modele(nom)         # empreinte du modèle, calculée une seule fois
+    return L.info_modele(nom)
 
 
 def horodatage():
     return datetime.datetime.now().strftime("%Y%m%d_%H%M")
 
-# --------------------------------------------------------------------------------------
-# Barre latérale
-# --------------------------------------------------------------------------------------
+
 with st.sidebar:
     st.markdown("## 🔬 Paludisme IA")
     st.markdown("**Paramètres de détection**")

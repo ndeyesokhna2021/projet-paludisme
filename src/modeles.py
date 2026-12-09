@@ -1,17 +1,4 @@
-"""
-modeles.py  —  Les réseaux de neurones utilisés pour CLASSIFIER une cellule (saine / parasitée).
 
-Quatre modèles sont comparés :
-  - "simple_cnn"     : un petit CNN écrit à la main, entraîné depuis zéro (point de référence)
-  - "mobilenet_v2"   : léger et rapide, pré-entraîné sur ImageNet (transfer learning)
-  - "efficientnet_b0": bon compromis précision / taille, pré-entraîné
-  - "resnet50"       : plus profond et plus lourd, pré-entraîné
-
-TRANSFER LEARNING : on reprend un réseau déjà entraîné sur des millions d'images (ImageNet).
-Ses premières couches savent déjà détecter des bords, des textures, des formes. On remplace
-seulement la dernière couche (la "tête") par une couche à UNE sortie : un nombre (logit) qui,
-passé dans une sigmoïde, donne la probabilité que la cellule soit parasitée.
-"""
 import torch
 import torch.nn as nn
 from torchvision import models
@@ -20,14 +7,7 @@ NOMS_MODELES = ["simple_cnn", "mobilenet_v2", "efficientnet_b0", "resnet50"]
 
 
 class SimpleCNN(nn.Module):
-    """
-    CNN minimal : 4 blocs [Convolution -> BatchNorm -> ReLU (-> MaxPool)] puis une couche linéaire.
-      - Convolution : détecte des motifs locaux (bords, taches...) avec des filtres 3x3
-      - BatchNorm   : stabilise et accélère l'apprentissage
-      - ReLU        : fonction d'activation non linéaire (garde les valeurs positives)
-      - MaxPool     : divise la taille de l'image par 2 (garde le signal le plus fort)
-      - Pooling global moyen : résume chaque carte de caractéristiques en un seul nombre
-    """
+
     def __init__(self, dropout=0.3):
         super().__init__()
 
@@ -39,7 +19,6 @@ class SimpleCNN(nn.Module):
                 couches.append(nn.MaxPool2d(2))
             return nn.Sequential(*couches)
 
-        # Le dernier bloc n'a pas de MaxPool : on garde une carte 16x16 pour Grad-CAM
         self.features = nn.Sequential(bloc(3, 32), bloc(32, 64), bloc(64, 128), bloc(128, 128, pool=False))
         self.pool_globale = nn.AdaptiveAvgPool2d(1)
         self.classifieur = nn.Sequential(nn.Flatten(), nn.Dropout(dropout), nn.Linear(128, 1))
@@ -51,7 +30,6 @@ class SimpleCNN(nn.Module):
 
 
 def construire_modele(nom, pretrained=True):
-    """Construit un modèle par son nom. pretrained=True charge les poids ImageNet (transfer learning)."""
     if nom == "simple_cnn":
         return SimpleCNN()
     if nom == "mobilenet_v2":
@@ -70,15 +48,11 @@ def construire_modele(nom, pretrained=True):
 
 
 def obtenir_tete(modele, nom):
-    """Renvoie la dernière couche (la 'tête') du modèle."""
     return modele.fc if nom == "resnet50" else modele.classifier
 
 
 def geler_backbone(modele, nom, geler=True):
-    """
-    geler=True  : on fige tout sauf la tête -> seule la tête apprend (phase 1 du transfer learning)
-    geler=False : on dégèle tout -> FINE-TUNING (phase 2), avec un petit learning rate
-    """
+
     for p in modele.parameters():
         p.requires_grad = not geler
     for p in obtenir_tete(modele, nom).parameters():
@@ -86,19 +60,16 @@ def geler_backbone(modele, nom, geler=True):
 
 
 def couche_cible_gradcam(modele, nom):
-    """Dernière couche convolutive : c'est elle que Grad-CAM utilise pour fabriquer la carte de chaleur."""
     if nom == "resnet50":
         return modele.layer4[-1]
     return modele.features[-1]              # simple_cnn, mobilenet_v2, efficientnet_b0
 
 
 def sauvegarder_modele(chemin, modele, nom, taille, **extra):
-    """Sauvegarde les poids + les informations nécessaires pour recharger le modèle plus tard."""
     torch.save({"nom": nom, "taille": taille, "etat": modele.state_dict(), **extra}, chemin)
 
 
 def charger_modele(chemin, device):
-    """Recharge un modèle sauvegardé. Renvoie (modele_en_mode_eval, dictionnaire_du_checkpoint)."""
     ck = torch.load(chemin, map_location=device)
     modele = construire_modele(ck["nom"], pretrained=False)
     modele.load_state_dict(ck["etat"])

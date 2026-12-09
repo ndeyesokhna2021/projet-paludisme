@@ -1,16 +1,4 @@
-"""
-rapport_pdf.py  —  Génération des RAPPORTS (PDF et texte), en FRANÇAIS ou en ANGLAIS.
 
-Trois rapports PDF :
-  - rapport_frottis_pdf  : une ou PLUSIEURS images d'un même patient (résultats cumulés, qualité des images)
-  - rapport_cellule_pdf  : une cellule isolée (probabilité + Grad-CAM)
-  - rapport_suivi_pdf    : comparaison d'analyses successives (évolution de la parasitémie dans le temps)
-Chaque PDF contient : informations du patient (facultatives), résultats, traçabilité (n° de rapport, date, modèle, seuil),
-limites et avertissement, et un cadre à compléter/signer par le professionnel de santé (conclusion, orientation, cachet).
-
-Aucune dépendance à Streamlit ou Gradio. Les informations du patient ne sont enregistrées nulle part.
-Tous les textes sont dans textes.py (français et anglais).
-"""
 import io
 import os
 import uuid
@@ -32,10 +20,7 @@ from reportlab.platypus import (SimpleDocTemplate, Paragraph, Spacer, Table, Tab
 from src import qualite as Q
 from application.textes import t
 
-# ----------------------------------------------------------------------------------------
-# Police : DejaVu (fournie avec matplotlib) pour gérer les accents et caractères étendus.
-# Si elle est introuvable, on retombe sur Helvetica (caractères Latin-1 seulement).
-# ----------------------------------------------------------------------------------------
+
 POLICE, POLICE_GRAS, POLICE_ITAL = "Helvetica", "Helvetica-Bold", "Helvetica-Oblique"
 try:
     import matplotlib
@@ -128,7 +113,6 @@ def _tableau_cle_valeur(lignes, styles, langue, largeur_etiquette=5.6 * cm):
 
 
 def _tableau_kpi(valeurs, styles):
-    """Grande rangée de chiffres : valeurs = [(chiffre, libellé, couleur), ...]."""
     n = len(valeurs)
     ligne_valeurs, ligne_libelles = [], []
     for chiffre, libelle, couleur in valeurs:
@@ -291,12 +275,7 @@ def _bandeau_statut(titre, detail, statut):
 # RAPPORT PDF : frottis (une ou plusieurs images)
 # ----------------------------------------------------------------------------------------
 def rapport_frottis_pdf(agregat, confiance=0.25, patient=None, modele_info=None, langue="fr", decision=None):
-    """
-    agregat : dictionnaire renvoyé par logique.agreger (images, total, parasitemie, intervalle de confiance...).
-    decision : dictionnaire renvoyé par logique.decider (positif / négatif / non concluant) ; s'il est absent,
-               seul le verdict sur les cellules est affiché.
-    Renvoie le PDF sous forme d'octets (prêt pour un bouton de téléchargement).
-    """
+
     s = _styles()
     id_rapport = _identifiant_rapport()
     analyses = agregat["images"]
@@ -315,7 +294,7 @@ def rapport_frottis_pdf(agregat, confiance=0.25, patient=None, modele_info=None,
                                (str(n_s), t(langue, "k_saines"), VERT),
                                (f"{agregat['parasitemie']:.2f} %", t(langue, "k_parasitemie"), VIOLET)], s))
     story.append(Spacer(1, 8))
-    if not decision:       # sans décision patient : verdict sur les cellules uniquement
+    if not decision:
         if total == 0:
             story.append(_cadre(t(langue, "verdict_aucune"), colors.HexColor("#fffbeb"), colors.HexColor("#fcd34d"), s))
         elif n_p == 0:
@@ -421,7 +400,6 @@ def rapport_cellule_pdf(res, nom_image=None, patient=None, modele_info=None, lan
 # SUIVI : phrases, graphique et rapport PDF
 # ----------------------------------------------------------------------------------------
 def phrases_suivi(comparaison, langue="fr"):
-    """Transforme le résultat de logique.comparer_fiches en phrases lisibles : (variations, alertes)."""
     fmt = t(langue, "format_jour")
     if len(comparaison["lignes"]) < 2:
         variations = [t(langue, "s_une_seule")]
@@ -434,7 +412,6 @@ def phrases_suivi(comparaison, langue="fr"):
 
 
 def figure_suivi(lignes, langue="fr"):
-    """Graphique de l'évolution de la parasitémie avec barres d'intervalle de confiance. Renvoie une Figure matplotlib."""
     from matplotlib.figure import Figure
     fig = Figure(figsize=(7.5, 3.4), dpi=150)
     ax = fig.subplots()
@@ -453,7 +430,6 @@ def figure_suivi(lignes, langue="fr"):
 
 
 def rapport_suivi_pdf(comparaison, langue="fr"):
-    """Rapport PDF de suivi : tableau des analyses, graphique, variations, points d'attention, cadre de validation."""
     s = _styles()
     id_rapport = _identifiant_rapport()
     lignes = comparaison["lignes"]

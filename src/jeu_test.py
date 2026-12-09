@@ -1,18 +1,4 @@
-"""
-jeu_test.py  —  Fabrique un JEU D'IMAGES DE TEST local pour valider tous les parcours de l'application.
 
-Contenu (dossier de sortie) :
-  frottis_normaux/     des frottis tels quels
-  frottis_degrades/    les mêmes frottis dégradés : flou, trop sombre, surexposé, peu contrasté, bruité, JPEG compressé,
-                       basse résolution  -> le contrôle qualité doit les signaler
-  cas_limites/         zoom très serré (peu de cellules -> « non concluant »), image blanche, image noire, bruit pur,
-                       image sans rapport avec un frottis, très petite image  -> « non concluant » attendu
-  cellules/            cellules isolées (et une version floue) pour l'onglet « Cellule isolée »
-  fichiers_invalides/  faux PNG, fichier vide, GIF, fichier tronqué  -> doivent être REFUSÉS à l'envoi
-  attendu.csv          le comportement attendu pour chaque fichier
-Sans images sources, des frottis SYNTHÉTIQUES sont fabriqués (pratique pour les tests automatiques).
-Tout est local : aucune connexion réseau.
-"""
 import csv
 import io
 import os
@@ -23,7 +9,6 @@ from PIL import Image, ImageDraw, ImageEnhance, ImageFilter
 
 
 def frottis_synthetique(graine=0, largeur=1000, hauteur=750):
-    """Faux frottis : fond rose, globules rouges, quelques « parasites » violets, légère texture."""
     rng = np.random.RandomState(graine)
     image = Image.new("RGB", (largeur, hauteur), (225, 200, 210))
     dessin = ImageDraw.Draw(image)
@@ -50,10 +35,7 @@ def _jpeg(image, qualite=8):
 
 
 def generer_jeu_test(dossier_sortie, images_frottis=None, images_cellules=None, graine=42):
-    """
-    Crée le jeu de test dans `dossier_sortie`. `images_frottis` / `images_cellules` : listes de chemins d'images réelles
-    (facultatif). Renvoie la liste des lignes de attendu.csv (dictionnaires).
-    """
+
     if os.path.exists(dossier_sortie):
         shutil.rmtree(dossier_sortie)
     sous = {nom: os.path.join(dossier_sortie, nom) for nom in ("frottis_normaux", "frottis_degrades", "cas_limites", "cellules", "fichiers_invalides")}
@@ -148,10 +130,7 @@ def generer_jeu_test(dossier_sortie, images_frottis=None, images_cellules=None, 
 
 
 def verifier_jeu_test(dossier_sortie, referentiel=None):
-    """
-    Passe chaque fichier du jeu de test dans la validation et le contrôle qualité, et compare à ce qui est attendu.
-    Renvoie la liste des lignes {fichier, accepte, alertes, attendu_ok, detail}. N'utilise aucun modèle.
-    """
+
     from src import qualite as Q
     from application import validation
     resultats = []

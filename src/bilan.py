@@ -1,10 +1,4 @@
-"""
-bilan.py  —  Diagnostics COMPACTS à coller dans la conversation après l'exécution d'un notebook.
 
-Pourquoi : les deux hypothèses fragiles du projet (identifiant de patient dans les noms de fichiers NIH ; structure des
-fichiers training.json / test.json de BBBC041) ne peuvent être vérifiées qu'avec les vrais jeux de données. Ces fonctions
-les contrôlent, listent les ALERTES éventuelles et affichent un bloc court « BILAN À COLLER ».
-"""
 import json
 import os
 import re
@@ -19,15 +13,8 @@ def afficher_bilan(titre, dictionnaire):
     print(json.dumps(dictionnaire, indent=1, ensure_ascii=False, default=str))
     print("===== FIN DU BILAN =====")
 
-
-# ----------------------------------------------------------------------------
-# NIH : noms de fichiers, groupes « patients », découpage
-# ----------------------------------------------------------------------------
 def bilan_nih(elements, splits, identifiant_patient, resume_decoupage):
-    """
-    Contrôle le dataset NIH et son découpage par patient. `identifiant_patient` et `resume_decoupage` sont les
-    fonctions de src.donnees (passées en paramètre pour garder ce module léger).
-    """
+
     n = len(elements)
     noms = [os.path.basename(c) for c, _ in elements]
     n_para = sum(label for _, label in elements)
@@ -74,15 +61,8 @@ def bilan_nih(elements, splits, identifiant_patient, resume_decoupage):
     }
 
 
-# ----------------------------------------------------------------------------
-# BBBC041 : structure des fichiers JSON et cohérence des boîtes
-# ----------------------------------------------------------------------------
 def bilan_bbbc041(racine, lire_annotations, correspondance_classes):
-    """
-    Contrôle la structure réelle de training.json / test.json : clés attendues, boîtes valides, images présentes sur le
-    disque, tailles cohérentes, catégories rencontrées. `lire_annotations` et `correspondance_classes` viennent de
-    src.detection (passés en paramètre).
-    """
+
     from PIL import Image
     rapport, alertes = {}, []
     categories_inconnues = Counter()
@@ -107,7 +87,7 @@ def bilan_bbbc041(racine, lire_annotations, correspondance_classes):
             chemin = os.path.join(racine, "images", nom)
             if not os.path.exists(chemin):
                 invalides["image_absente"] += 1
-            elif verifiees < 25:                                  # on compare la taille réelle de 25 images (lecture de l en-tête seulement)
+            elif verifiees < 25:
                 verifiees += 1
                 if Image.open(chemin).size != (largeur, hauteur):
                     invalides["taille_json_differente"] += 1
@@ -144,18 +124,13 @@ def bilan_bbbc041(racine, lire_annotations, correspondance_classes):
             if n:
                 alertes.append(f"{fichier} : {n} cas « {cle} »")
     if categories_inconnues:
-        alertes.append(f"Catégories non prévues (elles seront ignorées par la conversion) : {dict(categories_inconnues)}")
+        alertes.append(f"Catégories non prévues  : {dict(categories_inconnues)}")
     if not rapport:
         alertes.append("Aucun fichier d'annotations lisible : vérifier le téléchargement et trouver_racine().")
     rapport["alertes"] = alertes or ["aucune"]
     return rapport
 
-
-# ----------------------------------------------------------------------------
-# Fichiers de résultats produits par les notebooks
-# ----------------------------------------------------------------------------
 def bilan_fichiers(dossier_resultats, noms):
-    """Affiche le contenu (tronqué) des fichiers de résultats demandés qui existent, pour les coller dans la conversation."""
     for nom in noms:
         chemin = os.path.join(dossier_resultats, nom)
         if not os.path.exists(chemin):

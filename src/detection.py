@@ -1,18 +1,4 @@
-"""
-detection.py  —  DÉTECTION d'objets sur des frottis sanguins COMPLETS (dataset BBBC041).
 
-Contrairement à la classification (une cellule = une image), ici on travaille sur l'image
-brute du microscope (~1600x1200 pixels, ~60 cellules) : le modèle (YOLO) doit TROUVER chaque
-cellule (boîte englobante) et dire si elle est parasitée ou saine.
-
-On en déduit la PARASITÉMIE = % de globules rouges infectés, indicateur clinique standard.
-
-Choix de conception (à justifier dans le rapport) :
-  - 2 classes : "parasitee" (ring, trophozoite, schizont, gametocyte regroupés) et "saine"
-    (globule rouge). Les leucocytes (très rares) et les cellules "difficult" sont ignorés.
-  - Format YOLO : un fichier .txt par image, une ligne par objet :
-        classe  x_centre  y_centre  largeur  hauteur     (valeurs entre 0 et 1)
-"""
 import os
 import json
 import glob
@@ -24,7 +10,6 @@ from PIL import Image, ImageDraw, ImageFont
 
 NOMS_CLASSES_DETECTION = ["parasitee", "saine"]
 
-# Correspondance catégories BBBC041 -> classe YOLO. Ce qui n'est pas listé est IGNORÉ.
 CORRESPONDANCE_CLASSES = {
     "ring": 0, "trophozoite": 0, "schizont": 0, "gametocyte": 0,    # -> parasitée
     "red blood cell": 1,                                            # -> saine
@@ -32,7 +17,6 @@ CORRESPONDANCE_CLASSES = {
 
 
 def trouver_racine(dossier):
-    """Retrouve le dossier qui contient training.json (peu importe l'imbrication du zip)."""
     trouves = glob.glob(os.path.join(dossier, "**", "training.json"), recursive=True)
     if not trouves:
         raise FileNotFoundError(f"training.json introuvable dans {dossier}")
@@ -46,7 +30,6 @@ def lire_annotations(racine, nom_fichier):
 
 
 def compter_categories(items):
-    """Compte le nombre d'objets par catégorie d'origine (pour l'exploration des données)."""
     compte = {}
     for item in items:
         for obj in item["objects"]:
@@ -55,11 +38,7 @@ def compter_categories(items):
 
 
 def boite_en_yolo(obj, largeur, hauteur):
-    """
-    BBBC041 donne les boîtes en (ligne r, colonne c) : minimum = coin haut-gauche, maximum = coin bas-droit.
-    YOLO veut (x_centre, y_centre, largeur, hauteur) en proportion de la taille de l'image.
-    ATTENTION : x correspond à la COLONNE (c) et y à la LIGNE (r).
-    """
+
     bb = obj["bounding_box"]
     x0, x1 = bb["minimum"]["c"], bb["maximum"]["c"]
     y0, y1 = bb["minimum"]["r"], bb["maximum"]["r"]
@@ -69,13 +48,7 @@ def boite_en_yolo(obj, largeur, hauteur):
 
 
 def convertir_en_yolo(dossier_bbbc, dossier_sortie, part_val=0.15, graine=42):
-    """
-    Construit le dataset au format YOLO :
-        dossier_sortie/images/{train,val,test}/*.png   et   dossier_sortie/labels/{train,val,test}/*.txt
-    - 'training.json' (1208 images) est coupé en train / val (par image, avec une graine fixe)
-    - 'test.json' (120 images) sert de jeu de TEST final, jamais utilisé pour l'entraînement
-    Renvoie (chemin_data.yaml, statistiques).
-    """
+
     racine = trouver_racine(dossier_bbbc)
     train_items = lire_annotations(racine, "training.json")
     test_items = lire_annotations(racine, "test.json")
@@ -134,7 +107,6 @@ def convertir_en_yolo(dossier_bbbc, dossier_sortie, part_val=0.15, graine=42):
 
 
 def verifier_conversion(dossier_sortie, n=3):
-    """Vérifie sur quelques images que les boîtes YOLO restent dans l'image et que les tailles sont cohérentes."""
     fichiers = sorted(glob.glob(os.path.join(dossier_sortie, "images", "train", "*")))[:n]
     for chemin in fichiers:
         base = os.path.splitext(os.path.basename(chemin))[0]
@@ -147,7 +119,6 @@ def verifier_conversion(dossier_sortie, n=3):
 
 
 def dessiner_boites_verite(image_pil, objets):
-    """Dessine les boîtes d'annotation (vérité terrain) : rouge = parasitée, vert = globule rouge, gris = autre."""
     image = image_pil.convert("RGB").copy()
     dessin = ImageDraw.Draw(image)
     for obj in objets:
@@ -159,32 +130,26 @@ def dessiner_boites_verite(image_pil, objets):
     return image
 
 
-# ----------------------------------------------------------------------------
-# Parasitémie et évaluation au niveau de l'image
-# ----------------------------------------------------------------------------
+
 def calculer_parasitemie(n_parasitees, n_saines):
     """Parasitémie (%) = cellules parasitées / (parasitées + saines) x 100."""
     total = n_parasitees + n_saines
     return 100.0 * n_parasitees / total if total > 0 else 0.0
 
 
-COULEURS_DETECTION = {0: (220, 38, 38), 1: (22, 163, 74)}      # parasitée = rouge, saine = vert
+COULEURS_DETECTION = {0: (220, 38, 38), 1: (22, 163, 74)}
 
 
 def _police(taille):
     """Police par défaut de Pillow (aucun téléchargement : l'application doit fonctionner hors ligne)."""
     try:
         return ImageFont.load_default(size=taille)
-    except TypeError:                    # anciennes versions de Pillow : taille fixe
+    except TypeError:
         return ImageFont.load_default()
 
 
 def dessiner_detections(image_pil, boites, classes, confiances):
-    """
-    Dessine les détections sur l'image : rouge = parasitée (avec son score de confiance), vert = saine.
-    On dessine nous-mêmes (au lieu d'utiliser le tracé d'Ultralytics) pour maîtriser les couleurs et pour ne
-    dépendre d'aucune police téléchargée sur internet. Renvoie un tableau numpy RGB.
-    """
+
     image = image_pil.convert("RGB").copy()
     dessin = ImageDraw.Draw(image)
     cote = max(image.size)
@@ -193,7 +158,7 @@ def dessiner_detections(image_pil, boites, classes, confiances):
     for (x0, y0, x1, y1), classe, conf in zip(boites, classes, confiances):
         couleur = COULEURS_DETECTION.get(int(classe), (90, 90, 90))
         dessin.rectangle([x0, y0, x1, y1], outline=couleur, width=epaisseur)
-        if int(classe) == 0:             # on n'écrit le score que sur les cellules parasitées (lisibilité)
+        if int(classe) == 0:
             texte = f"{conf:.0%}"
             largeur_texte = dessin.textlength(texte, font=police)
             haut = max(0, y0 - police.size - 4) if hasattr(police, "size") else max(0, y0 - 16)
@@ -203,12 +168,7 @@ def dessiner_detections(image_pil, boites, classes, confiances):
 
 
 def predire_frottis(modele_yolo, image, conf=0.25, imgsz=800, iou=0.5):
-    """
-    Lance la détection sur UNE image (chemin ou image PIL).
-    Renvoie un dictionnaire : image annotée (RGB), nombre de cellules par classe, parasitémie.
-      - conf : seuil de confiance minimal pour garder une détection
-      - iou  : seuil de la NMS (supprime les boîtes en double qui se chevauchent trop)
-    """
+
     resultat = modele_yolo.predict(source=image, conf=conf, iou=iou, imgsz=imgsz, verbose=False)[0]
     b = resultat.boxes
     if len(b):
@@ -244,12 +204,7 @@ def compter_verite(chemin_label):
 
 
 def evaluer_parasitemie(modele_yolo, dossier_sortie, split="test", conf=0.25, imgsz=800):
-    """
-    Compare, pour chaque image du jeu de test, la parasitémie PRÉDITE à la parasitémie RÉELLE.
-    Renvoie (liste de dictionnaires par image, résumé).
-    Résumé : erreur absolue moyenne (en points de %), corrélation, et métriques "au niveau image"
-    (l'image contient-elle au moins une cellule parasitée ?).
-    """
+
     chemins = sorted(glob.glob(os.path.join(dossier_sortie, "images", split, "*")))
     lignes = []
     for chemin in chemins:
@@ -284,18 +239,10 @@ def evaluer_parasitemie(modele_yolo, dossier_sortie, split="test", conf=0.25, im
     return lignes, resume
 
 
-# ----------------------------------------------------------------------------
-# Règle de décision : "cette image / ce patient est-il positif ?"
-# ----------------------------------------------------------------------------
+
 def evaluer_regles_image(modele_yolo, dossier_sortie, split="val", imgsz=800, conf_min=0.05,
                          confs=(0.10, 0.25, 0.40, 0.55), ks=(1, 2, 3, 5)):
-    """
-    Teste plusieurs règles de décision au niveau de l'IMAGE :
-        "positive si au moins k cellules sont détectées parasitées avec une confiance >= c".
-    Vérité terrain : l'image est positive si elle contient au moins une cellule parasitée annotée.
-    On lance la détection UNE seule fois (confiance minimale) puis on teste toutes les combinaisons (c, k).
-    Renvoie (liste de dictionnaires par règle, nombre d'images évaluées).
-    """
+
     donnees = []
     for chemin in sorted(glob.glob(os.path.join(dossier_sortie, "images", split, "*"))):
         base = os.path.splitext(os.path.basename(chemin))[0]
@@ -327,10 +274,7 @@ def evaluer_regles_image(modele_yolo, dossier_sortie, split="val", imgsz=800, co
 
 
 def choisir_regle(lignes, rappel_min=0.95):
-    """
-    Choisit la règle sur la VALIDATION : parmi celles qui atteignent le rappel visé, on prend la plus spécifique
-    (le moins de fausses alertes). Si aucune n'atteint le rappel visé, on prend celle qui a le meilleur rappel.
-    """
+
     def sp(l):
         return -1.0 if l["specificite"] != l["specificite"] else l["specificite"]      # NaN -> -1
     candidates = [l for l in lignes if l["rappel"] == l["rappel"] and l["rappel"] >= rappel_min]

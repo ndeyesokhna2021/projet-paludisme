@@ -1,4 +1,3 @@
-"""Conversion BBBC041 -> YOLO, dessin des détections, parasitémie, règle de décision (choix sur la validation)."""
 import os
 
 import numpy as np

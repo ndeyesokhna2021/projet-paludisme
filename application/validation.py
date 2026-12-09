@@ -1,10 +1,4 @@
-"""
-validation.py  —  Contrôle des fichiers images envoyés à l'application AVANT toute analyse (100 % local, aucun réseau).
 
-Protège contre : fichiers vides ou énormes, faux formats (un fichier quelconque renommé en .png), images « bombes de
-décompression » (petit fichier qui s'étend en milliards de pixels), trop grand nombre d'images, noms de fichiers piégés.
-Les limites se règlent par variables d'environnement facultatives : MAX_IMAGES, MAX_UPLOAD_MB, MAX_PIXELS_MILLIONS.
-"""
 import io
 import os
 

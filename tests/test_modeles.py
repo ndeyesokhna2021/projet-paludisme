@@ -1,4 +1,3 @@
-"""Chaîne PyTorch : découpage par patient, entraînement, sauvegarde, métriques, Grad-CAM (données fictives, CPU)."""
 import json
 import os
 

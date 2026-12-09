@@ -1,5 +1,4 @@
 #!/usr/bin/env bash
-# Lance l'application (interface Streamlit) sur Linux / macOS. Aucune connexion internet nécessaire.
 cd "$(dirname "$0")" || exit 1
 export DOSSIER_MODELES="$PWD/modeles"
 export DOSSIER_RESULTATS="$PWD/resultats"

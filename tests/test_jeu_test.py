@@ -1,4 +1,3 @@
-"""Le jeu d'images de test local doit produire exactement les comportements annoncés dans attendu.csv."""
 import os
 
 from src import jeu_test as J

@@ -1,18 +1,4 @@
-"""
-evaluation.py  —  Mesurer correctement la qualité d'un modèle de dépistage.
 
-En médecine, l'accuracy ne suffit pas. Vocabulaire (classe positive = parasitée) :
-  - TP (vrai positif)  : cellule parasitée détectée comme parasitée
-  - FN (faux négatif)  : cellule parasitée ratée  <- LE PLUS GRAVE pour un dépistage
-  - FP (faux positif)  : cellule saine signalée à tort
-  - TN (vrai négatif)  : cellule saine reconnue saine
-  - Rappel (sensibilité) = TP / (TP + FN)   : part des parasitées qu'on retrouve
-  - Précision            = TP / (TP + FP)   : part des alertes qui sont justes
-  - Spécificité          = TN / (TN + FP)   : part des saines bien reconnues
-  - F1 = moyenne harmonique de la précision et du rappel
-  - AUC (aire sous la courbe ROC) : qualité du modèle quel que soit le seuil de décision
-Les métriques sont recalculées "à la main" avec numpy pour bien comprendre ce qu'elles mesurent.
-"""
 import io
 
 import numpy as np
@@ -27,12 +13,11 @@ from .donnees import DatasetCellules, MOYENNE, ECART_TYPE
 
 @torch.no_grad()
 def predire(modele, loader, device):
-    """Renvoie (probabilités d'être parasitée, vrais labels) pour tout un DataLoader."""
     modele.eval()
     probas, labels = [], []
     for images, y in loader:
         logits = modele(images.to(device)).squeeze(1)
-        probas.append(torch.sigmoid(logits).cpu())     # sigmoïde : logit -> probabilité entre 0 et 1
+        probas.append(torch.sigmoid(logits).cpu())
         labels.append(y)
     return torch.cat(probas).numpy(), torch.cat(labels).numpy().astype(int)
 
@@ -48,10 +33,9 @@ def matrice_confusion(y_vrai, y_pred):
 
 
 def metriques(y_vrai, probas, seuil=0.5):
-    """Calcule toutes les métriques pour un seuil de décision donné (proba >= seuil -> parasitée)."""
     y_pred = (np.asarray(probas) >= seuil).astype(int)
     (tn, fp), (fn, tp) = matrice_confusion(y_vrai, y_pred)
-    div = lambda a, b: a / b if b > 0 else 0.0          # évite les divisions par zéro
+    div = lambda a, b: a / b if b > 0 else 0.0
     precision = div(tp, tp + fp)
     rappel = div(tp, tp + fn)
     return {
@@ -66,10 +50,7 @@ def metriques(y_vrai, probas, seuil=0.5):
 
 
 def courbe_roc(y_vrai, probas):
-    """
-    Courbe ROC : pour tous les seuils possibles, on trace le taux de vrais positifs (rappel)
-    en fonction du taux de faux positifs. Renvoie (fpr, tpr, auc).
-    """
+
     y_vrai, probas = np.asarray(y_vrai), np.asarray(probas)
     ordre = np.argsort(-probas)                          # du plus "suspect" au moins suspect
     y_trie = y_vrai[ordre]
@@ -82,11 +63,7 @@ def courbe_roc(y_vrai, probas):
 
 
 def choisir_seuil_rappel(y_vrai, probas, rappel_min=0.98):
-    """
-    Pour un dépistage, on préfère rater très peu de cas. On cherche le seuil LE PLUS ÉLEVÉ
-    (donc le plus précis) qui garantit un rappel >= rappel_min.
-    ATTENTION : ce seuil se choisit sur la VALIDATION, jamais sur le test.
-    """
+
     y_vrai, probas = np.asarray(y_vrai), np.asarray(probas)
     ordre = np.argsort(-probas)
     y_trie, p_triees = y_vrai[ordre], probas[ordre]
@@ -95,11 +72,8 @@ def choisir_seuil_rappel(y_vrai, probas, rappel_min=0.98):
     return float(p_triees[k])
 
 
-# ----------------------------------------------------------------------------
-# Graphiques
-# ----------------------------------------------------------------------------
+
 def tracer_courbes_apprentissage(historique, titre=""):
-    """Perte et accuracy (train vs validation) : permet de repérer le sur-apprentissage."""
     fig, axes = plt.subplots(1, 2, figsize=(11, 4))
     epoques = range(1, len(historique["perte_train"]) + 1)
     axes[0].plot(epoques, historique["perte_train"], label="train")
@@ -143,12 +117,8 @@ def tracer_roc(courbes):
     return fig
 
 
-# ----------------------------------------------------------------------------
-# Robustesse : que se passe-t-il si les images sont de moins bonne qualité ?
-# (autre microscope, mise au point floue, éclairage différent, compression...)
-# ----------------------------------------------------------------------------
+
 class AjouterBruit:
-    """Ajoute un bruit gaussien à une image PIL (capteur de mauvaise qualité)."""
     def __init__(self, sigma=0.08):
         self.sigma = sigma
 
@@ -159,7 +129,6 @@ class AjouterBruit:
 
 
 class CompressionJPEG:
-    """Compresse l'image en JPEG de faible qualité (artefacts de compression)."""
     def __init__(self, qualite=20):
         self.qualite = qualite
 
@@ -171,7 +140,6 @@ class CompressionJPEG:
 
 
 def perturbations_standard():
-    """Dictionnaire {nom: transformation PIL}. None = image originale, sans perturbation."""
     return {
         "originale": None,
         "flou gaussien": transforms.GaussianBlur(kernel_size=7, sigma=2.0),
@@ -184,7 +152,6 @@ def perturbations_standard():
 
 
 def evaluer_robustesse(modele, elements_test, taille, device, seuil=0.5, batch=64, workers=2):
-    """Évalue le modèle sur le jeu de test perturbé de plusieurs façons. Renvoie une liste de dictionnaires."""
     resultats = []
     for nom, perturbation in perturbations_standard().items():
         etapes = [perturbation] if perturbation is not None else []

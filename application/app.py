@@ -1,17 +1,4 @@
-"""
-app.py  —  Version GRADIO de l'interface (plus sobre que Streamlit, avec lien public automatique sur Colab).
 
-Trois onglets :
-  1. "Frottis"  : une ou plusieurs images d'un même patient, contrôle qualité, détection YOLO, parasitémie cumulée,
-                  RÉSULTAT DE DÉPISTAGE du patient (positif / négatif / non concluant),
-                  rapport texte, rapport PDF et fiche de suivi (.json)
-  2. "Cellule"  : classification (CNN) + Grad-CAM, rapport texte + rapport PDF
-  3. "Suivi"    : comparaison de plusieurs fiches de suivi (évolution de la parasitémie), rapport PDF de suivi
-Rapports en français ou en anglais. Les informations du patient (facultatives) ne sont enregistrées nulle part.
-
-Lancement en local :   python application/app.py
-Lancement sur Colab :  voir notebooks/05_application_demo.ipynb
-"""
 import os
 import sys
 import datetime
@@ -21,7 +8,7 @@ RACINE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 if RACINE not in sys.path:
     sys.path.insert(0, RACINE)
 
-from application import logique as L          # (définit aussi les variables d'environnement "hors ligne")
+from application import logique as L
 from application import rapport_pdf as R
 from application import validation
 from application.textes import LANGUES
@@ -34,7 +21,7 @@ AVERTISSEMENT = (
     "académique, sans validation clinique."
 )
 
-_cache = {}   # évite de recharger les modèles à chaque clic
+_cache = {}
 
 
 def _classifieur():

@@ -1,16 +1,4 @@
-"""
-donnees.py  —  Tout ce qui touche aux DONNÉES du dataset NIH (cellules isolées).
 
-Ce fichier sert à :
-  1. télécharger le dataset et lister les images,
-  2. découper les images en train / validation / test (SANS fuite de données),
-  3. définir les transformations d'images (prétraitement + augmentation),
-  4. fabriquer les Dataset et DataLoader PyTorch.
-
-Vocabulaire :
-  - label 1 = cellule PARASITÉE (c'est la classe "positive" qu'on veut détecter)
-  - label 0 = cellule SAINE
-"""
 import os
 import re
 import glob
@@ -22,7 +10,6 @@ from PIL import Image
 from torch.utils.data import Dataset, DataLoader
 from torchvision import transforms
 
-# Ordre des classes : l'indice dans cette liste = le label (0 = saine, 1 = parasitée)
 NOMS_CLASSES = ["Saine", "Parasitée"]
 
 # Moyenne et écart-type d'ImageNet. Les réseaux pré-entraînés (ResNet, MobileNet...)
@@ -31,20 +18,14 @@ MOYENNE = [0.485, 0.456, 0.406]
 ECART_TYPE = [0.229, 0.224, 0.225]
 
 
-# ----------------------------------------------------------------------------
-# 1. Téléchargement et listage des images
-# ----------------------------------------------------------------------------
+
 def telecharger_nih():
-    """Télécharge le dataset NIH depuis Kaggle et renvoie le chemin du dossier."""
     import kagglehub  # importé ici car seulement utile pour le téléchargement
     return kagglehub.dataset_download("iarunava/cell-images-for-detecting-malaria")
 
 
 def lister_images(chemin_dataset):
-    """
-    Parcourt le dataset et renvoie une liste de tuples (chemin_image, label).
-    Les dossiers du dataset s'appellent 'Parasitized' et 'Uninfected' (noms imposés).
-    """
+
     elements = []
     for nom_dossier, label in [("Uninfected", 0), ("Parasitized", 1)]:
         # "**" + recursive=True : on cherche dans tous les sous-dossiers
@@ -59,30 +40,16 @@ def lister_images(chemin_dataset):
     return elements
 
 
-# ----------------------------------------------------------------------------
-# 2. Découpage train / validation / test SANS fuite de données
-# ----------------------------------------------------------------------------
+
 def identifiant_patient(chemin):
-    """
-    Les noms de fichiers du NIH commencent par un identifiant de patient/lame,
-    par exemple 'C100P61ThinF_IMG_...' ou 'C1_thinF_IMG_...'  -> patient 'C100' / 'C1'.
-    Toutes les cellules d'un même patient doivent rester dans le MÊME sous-ensemble,
-    sinon le modèle "reconnaît" le patient (couleur de la coloration, etc.) au lieu
-    d'apprendre la maladie : c'est la FUITE DE DONNÉES (data leakage).
-    Si le motif n'est pas reconnu, on traite l'image comme son propre groupe.
-    """
+
     nom = os.path.basename(chemin)
     trouve = re.match(r"^(C\d+)", nom)
     return trouve.group(1) if trouve else nom
 
 
 def decouper(elements, ratios=(0.70, 0.15, 0.15), graine=42, par_patient=True):
-    """
-    Découpe la liste (chemin, label) en {"train": [...], "val": [...], "test": [...]}.
-    - par_patient=True : on répartit des GROUPES entiers (un groupe = un patient).
-    - par_patient=False : découpage image par image (plus simple, mais risque de fuite).
-    Le résultat est déterministe : la même graine donne toujours le même découpage.
-    """
+
     rng = random.Random(graine)
     noms = ["train", "val", "test"]
 
@@ -112,7 +79,6 @@ def decouper(elements, ratios=(0.70, 0.15, 0.15), graine=42, par_patient=True):
 
 
 def resume_decoupage(splits):
-    """Renvoie une liste de dictionnaires résumant chaque sous-ensemble (pour un tableau)."""
     lignes = []
     for nom, elems in splits.items():
         n = len(elems)
@@ -130,7 +96,6 @@ def resume_decoupage(splits):
 
 
 def verifier_decoupage(splits, par_patient=True):
-    """Vérifie qu'aucune image (et aucun patient) n'apparaît dans deux ensembles différents."""
     noms = list(splits.keys())
     for i in range(len(noms)):
         for j in range(i + 1, len(noms)):
@@ -144,9 +109,6 @@ def verifier_decoupage(splits, par_patient=True):
     return True
 
 
-# ----------------------------------------------------------------------------
-# 3. Transformations d'images (c'est ici qu'on fait de la VISION PAR ORDINATEUR)
-# ----------------------------------------------------------------------------
 def creer_transformations(taille=128):
     """
     Renvoie deux transformations :
@@ -164,7 +126,7 @@ def creer_transformations(taille=128):
         transforms.RandomVerticalFlip(),
         transforms.RandomRotation(20),
         transforms.ColorJitter(brightness=0.2, contrast=0.2, saturation=0.2, hue=0.02),
-        transforms.ToTensor(),          # image PIL (0-255) -> tenseur (0-1), forme (3, H, W)
+        transforms.ToTensor(),
         normalisation,
     ])
     evaluation = transforms.Compose([
@@ -189,16 +151,10 @@ def denormaliser(tenseur):
     return image.permute(1, 2, 0).numpy()
 
 
-# ----------------------------------------------------------------------------
-# 4. Dataset et DataLoader PyTorch
-# ----------------------------------------------------------------------------
 class DatasetCellules(Dataset):
-    """
-    Un Dataset PyTorch = un objet qui sait (1) combien il contient d'images
-    et (2) renvoyer la i-ème image avec son label.
-    """
+
     def __init__(self, elements, transformation):
-        self.elements = elements              # liste de (chemin, label)
+        self.elements = elements
         self.transformation = transformation
 
     def __len__(self):
@@ -206,17 +162,14 @@ class DatasetCellules(Dataset):
 
     def __getitem__(self, i):
         chemin, label = self.elements[i]
-        image = Image.open(chemin).convert("RGB")     # on force 3 canaux (RGB)
+        image = Image.open(chemin).convert("RGB")
         if self.transformation is not None:
             image = self.transformation(image)
         return image, torch.tensor(label, dtype=torch.float32)
 
 
 def creer_dataloaders(splits, taille=128, batch=64, workers=2):
-    """
-    Un DataLoader découpe un Dataset en "batchs" (paquets de 64 images) et les fournit
-    au modèle. Seul 'train' est mélangé (shuffle) à chaque époque.
-    """
+
     t_train, t_eval = creer_transformations(taille)
     pin = torch.cuda.is_available()
     loaders = {}
