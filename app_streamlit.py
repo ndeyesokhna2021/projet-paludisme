@@ -151,7 +151,7 @@ with st.sidebar:
         ["🧬 Diagnostic Frottis", "🧫 Cellule & Grad-CAM", "📊 Suivi Évolutif", "📈 Performances Modèles", "📄 Rapport Médical"]
     )
     st.markdown("---")
-    st.info("🩺 **Auteur :** Sokhna Ndiaye\n📂 **Dépôt :** projet-paludisme")
+    st.info("🩺 **Auteur :** NDEYE SOKHNA KANE\n📂 **Dépôt :** projet-paludisme")
 
 # ==========================================
 # MODULE 1 : DIAGNOSTIC FROTTIS (YOLO)
