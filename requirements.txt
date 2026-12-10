@@ -11,3 +11,4 @@ streamlit
 gradio
 reportlab
 opencv-python-headless
+
