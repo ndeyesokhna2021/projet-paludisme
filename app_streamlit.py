@@ -50,8 +50,8 @@ I18N = {
         "p_id": "ID / Code dossier",
         "p_age": "Âge (années)",
         "p_bio": "Biologiste / Opérateur",
-        "p_nom": "Nom ou initiales",
         "p_sexe": "Sexe",
+        "sexe_opts": ["—", "Féminin", "Masculin", "Autre"],
         "p_date": "Date d'examen",
         "p_notes": "Notes cliniques",
         "up_sec": "2. Import des images",
@@ -67,7 +67,7 @@ I18N = {
         "ic_txt": "Intervalle de confiance à 95 %",
         "dl_pdf": "Télécharger le rapport PDF",
         "dl_txt": "Télécharger le rapport (.txt)",
-        "dl_json": "Télécharger la fiche (.json)",
+        "dl_json": "Télécharger le rapport (.json)",
         "dl_png": "Télécharger Grad-CAM (.png)",
         "up_cell": "Déposer une image de cellule isolée (PNG, JPG)",
         "ex_cell": "Ou choisir un exemple de cellule",
@@ -106,8 +106,8 @@ I18N = {
         "p_id": "Case / Patient ID",
         "p_age": "Age (years)",
         "p_bio": "Operator / Clinician",
-        "p_nom": "Name or initials",
         "p_sexe": "Sex",
+        "sexe_opts": ["—", "Female", "Male", "Other"],
         "p_date": "Exam date",
         "p_notes": "Clinical notes",
         "up_sec": "2. Upload images",
@@ -123,7 +123,7 @@ I18N = {
         "ic_txt": "95% confidence interval",
         "dl_pdf": "Download PDF report",
         "dl_txt": "Download report (.txt)",
-        "dl_json": "Download record (.json)",
+        "dl_json": "Download report (.json)",
         "dl_png": "Download Grad-CAM (.png)",
         "up_cell": "Upload a single-cell image (PNG, JPG)",
         "ex_cell": "Or pick a sample cell",
@@ -193,14 +193,6 @@ section[data-testid="stSidebar"] {
     border-radius: 10px;
     font-size: 0.86rem;
     margin-bottom: 1.15rem;
-}
-.pt-card {
-    background: #FFFFFF;
-    border: 1px solid #E6DCD0;
-    border-radius: 14px;
-    padding: 1.15rem 1.35rem;
-    margin-bottom: 1rem;
-    box-shadow: 0 3px 10px rgba(42, 29, 23, 0.04);
 }
 .pt-kpi {
     background: #FFFFFF;
@@ -353,18 +345,14 @@ def render_hero(titre, sous_titre):
 
 
 def render_patient(prefix):
-    st.markdown('<div class="pt-card">', unsafe_allow_html=True)
     st.markdown(f"#### {T['p_sec']}")
     c1, c2, c3 = st.columns(3)
     with c1:
         code_id = st.text_input(T["p_id"], value="PAT-001", key=f"{prefix}_id")
         age = st.text_input(T["p_age"], value="28", key=f"{prefix}_age")
     with c2:
-        sexe = st.selectbox(
-            T["p_sexe"],
-            ["", "Féminin / Female", "Masculin / Male", "Autre / Other"],
-            key=f"{prefix}_sexe",
-        )
+        sexe_sel = st.selectbox(T["p_sexe"], T["sexe_opts"], key=f"{prefix}_{lang}_sexe")
+        sexe = "" if sexe_sel == "—" else sexe_sel
         date_ex = st.text_input(
             T["p_date"],
             value=datetime.datetime.now().strftime("%d/%m/%Y"),
@@ -373,11 +361,10 @@ def render_patient(prefix):
     with c3:
         bio = st.text_input(T["p_bio"], value="Dr / Labo", key=f"{prefix}_bio")
         notes = st.text_input(T["p_notes"], key=f"{prefix}_notes")
-    st.markdown("</div>", unsafe_allow_html=True)
-    nom_affiche = f"{code_id}".strip()
+    st.markdown("---")
     return {
         "id": code_id,
-        "nom": nom_affiche,
+        "nom": code_id.strip(),
         "age": age,
         "sexe": sexe,
         "date_prelevement": date_ex,
@@ -393,7 +380,6 @@ if module == T["mod_frottis"]:
     render_hero(T["t_frottis"], T["s_frottis"])
     patient = render_patient("f")
 
-    st.markdown('<div class="pt-card">', unsafe_allow_html=True)
     st.markdown(f"#### {T['up_sec']}")
     col_u, col_ex = st.columns(2)
     with col_u:
@@ -429,7 +415,6 @@ if module == T["mod_frottis"]:
     )
     if not ETAT["detecteur"]:
         st.warning(f"{T['yolo_ko']} (`{L.CHEMIN_DETECTEUR}`).")
-    st.markdown("</div>", unsafe_allow_html=True)
 
     if lancer and images:
         detecteur = get_detecteur()
@@ -500,7 +485,6 @@ elif module == T["mod_cellule"]:
     render_hero(T["t_cellule"], T["s_cellule"])
     patient = render_patient("c")
 
-    st.markdown('<div class="pt-card">', unsafe_allow_html=True)
     st.markdown(f"#### {T['up_sec']}")
     col_u, col_ex = st.columns(2)
     with col_u:
@@ -528,7 +512,6 @@ elif module == T["mod_cellule"]:
     )
     if not ETAT["classifieur"]:
         st.warning(f"{T['clf_ko']} (`{L.CHEMIN_CLASSIFIEUR}`).")
-    st.markdown("</div>", unsafe_allow_html=True)
 
     if lancer_c and image_cell is not None:
         modele_clf, ck = get_classifieur()
@@ -539,7 +522,7 @@ elif module == T["mod_cellule"]:
         st_c = st.session_state["res_cellule"]
         r = st_c["res"]
         pat = st_c["patient"]
-        suspecte = r["suspecte"]
+        suspecte = bool(r["suspecte"])
         titre_c = T["cell_pos"] if suspecte else T["cell_neg"]
         det_c = f"{T['proba_lbl']} : {r['proba']:.1%} ({T['seuil_lbl']} : {r['seuil']:.2f}) — {r['nom_modele']}"
 
@@ -555,7 +538,21 @@ elif module == T["mod_cellule"]:
 
         st.markdown(f"### {T['rep_sec']}")
         txt_c = R.rapport_cellule_texte(r, st_c["nom"], pat, lang)
-        d1, d2, d3 = st.columns(3)
+        cellule_json = json.dumps(
+            {
+                "type": "analyse_cellule_gradcam",
+                "date_export": datetime.datetime.now().isoformat(),
+                "patient": pat,
+                "image": st_c["nom"],
+                "modele": str(r.get("nom_modele", "")),
+                "suspecte": suspecte,
+                "probabilite": round(float(r.get("proba", 0.0)), 6),
+                "seuil": round(float(r.get("seuil", 0.5)), 4),
+            },
+            ensure_ascii=False,
+            indent=2,
+        )
+        d1, d2, d3, d4 = st.columns(4)
         try:
             pdf_c = R.rapport_cellule_pdf(r, st_c["nom"], pat, get_info_modele("classifieur"), lang)
             d1.download_button(
@@ -568,6 +565,12 @@ elif module == T["mod_cellule"]:
             d1.warning(str(err))
         d2.download_button(T["dl_txt"], data=txt_c, file_name=f"rapport_cellule_{horodatage()}.txt")
         d3.download_button(
+            T["dl_json"],
+            data=cellule_json,
+            file_name=f"rapport_cellule_{horodatage()}.json",
+            mime="application/json",
+        )
+        d4.download_button(
             T["dl_png"],
             data=L.image_vers_octets(r["gradcam"]),
             file_name=f"gradcam_{horodatage()}.png",
