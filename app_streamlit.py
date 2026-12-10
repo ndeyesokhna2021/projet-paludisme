@@ -1,673 +1,699 @@
 # -*- coding: utf-8 -*-
-import io
-import math
+import datetime
+import json
 import os
-from datetime import datetime
+import sys
 
-import cv2
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 from PIL import Image
-from reportlab.lib import colors
-from reportlab.lib.pagesizes import letter
-from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
-from reportlab.platypus import Paragraph, SimpleDocTemplate, Spacer, Table, TableStyle
 import streamlit as st
-from ultralytics import YOLO
 
-# ==========================================
-# 1. CONFIGURATION & IDENTITÉ VISUELLE
-# ==========================================
+RACINE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+if RACINE not in sys.path:
+    sys.path.insert(0, RACINE)
+
+from application import logique as L
+from application import rapport_pdf as R
+from application import validation
+from application.version import VERSION
+
 st.set_page_config(
-    page_title="PaludiTech — Aide au Diagnostic Microscopique",
+    page_title="PaludiTech",
     page_icon="🔬",
     layout="wide",
     initial_sidebar_state="expanded",
 )
 
-LOGO_SVG = """
-<svg width="42" height="42" viewBox="0 0 42 42" fill="none" xmlns="http://www.w3.org/2000/svg">
-  <rect width="42" height="42" rx="11" fill="#8B5E3C" fill-opacity="0.18" stroke="#D9C3B0" stroke-opacity="0.35"/>
-  <circle cx="21" cy="21" r="10.5" stroke="#F7F5F0" stroke-width="2"/>
-  <circle cx="21" cy="21" r="4" fill="#E07A5F"/>
-  <path d="M21 6V10.5M21 31.5V36M6 21H10.5M31.5 21H36" stroke="#D9C3B0" stroke-width="1.8" stroke-linecap="round"/>
-</svg>
-"""
+I18N = {
+    "fr": {
+        "tagline": "IA & Vision par Ordinateur • M1 IA",
+        "lang_label": "Langue / Language",
+        "seuil_label": "Seuil de confiance",
+        "modules_label": "Modules",
+        "mod_frottis": "Diagnostic Frottis",
+        "mod_cellule": "Cellule & Grad-CAM",
+        "mod_suivi": "Suivi Évolutif",
+        "mod_perf": "Performances Modèles",
+        "author_line": "Auteur : Ndeye Sokhna Kane • Dépôt : projet-paludisme",
+        "disclaimer": "<strong>Avertissement :</strong> Outil académique d'aide au dépistage et à l'analyse microscopique. Toute décision clinique doit être validée par un professionnel de santé.",
+        "t_frottis": "Diagnostic sur Frottis Sanguins",
+        "s_frottis": "Saisie patient, dépôt des lames, détection automatique et téléchargement du rapport",
+        "t_cellule": "Analyse Cellulaire & Grad-CAM",
+        "s_cellule": "Saisie patient, analyse d'une cellule isolée, carte d'attention et rapport",
+        "t_suivi": "Suivi Évolutif du Patient",
+        "s_suivi": "Comparaison temporelle des fiches de suivi (.json) et évolution de la parasitémie",
+        "t_perf": "Performances des Modèles",
+        "s_perf": "Métriques d'évaluation, courbes et diagrammes de performance",
+        "p_sec": "1. Informations du patient",
+        "p_id": "ID / Code dossier",
+        "p_age": "Âge (années)",
+        "p_bio": "Biologiste / Opérateur",
+        "p_nom": "Nom ou initiales",
+        "p_sexe": "Sexe",
+        "p_date": "Date d'examen",
+        "p_notes": "Notes cliniques",
+        "up_sec": "2. Import des images",
+        "up_frottis": "Déposer une ou plusieurs images de frottis (PNG, JPG)",
+        "ex_frottis": "Ou choisir des exemples de frottis",
+        "btn_frottis": "Lancer l'analyse du frottis",
+        "res_sec": "3. Résultats de l'analyse",
+        "rep_sec": "4. Téléchargement du rapport",
+        "kpi_tot": "Cellules détectées",
+        "kpi_para": "Parasitées",
+        "kpi_saine": "Saines",
+        "kpi_par": "Parasitémie estimée",
+        "ic_txt": "Intervalle de confiance à 95 %",
+        "dl_pdf": "Télécharger le rapport PDF",
+        "dl_txt": "Télécharger le rapport (.txt)",
+        "dl_json": "Télécharger la fiche (.json)",
+        "dl_png": "Télécharger Grad-CAM (.png)",
+        "up_cell": "Déposer une image de cellule isolée (PNG, JPG)",
+        "ex_cell": "Ou choisir un exemple de cellule",
+        "btn_cell": "Analyser la cellule",
+        "cell_pos": "Cellule suspecte (parasitée)",
+        "cell_neg": "Cellule probablement saine",
+        "proba_lbl": "Probabilité estimée",
+        "seuil_lbl": "Seuil",
+        "up_suivi": "Déposer au moins deux fiches de suivi (.json)",
+        "suivi_vide": "Déposez au moins deux fiches .json issues de vos analyses pour comparer l'évolution.",
+        "yolo_ok": "Détecteur YOLO disponible",
+        "yolo_ko": "Détecteur YOLO absent",
+        "clf_ok": "Classifieur CNN disponible",
+        "clf_ko": "Classifieur CNN absent",
+    },
+    "en": {
+        "tagline": "AI & Computer Vision • M1 AI",
+        "lang_label": "Language / Langue",
+        "seuil_label": "Confidence threshold",
+        "modules_label": "Modules",
+        "mod_frottis": "Blood Smear Diagnosis",
+        "mod_cellule": "Cell & Grad-CAM",
+        "mod_suivi": "Follow-up Tracking",
+        "mod_perf": "Model Performance",
+        "author_line": "Author: Ndeye Sokhna Kane • Repo: projet-paludisme",
+        "disclaimer": "<strong>Disclaimer:</strong> Academic screening and microscopy analysis assistant. Clinical decisions require validation by a qualified healthcare professional.",
+        "t_frottis": "Blood Smear Diagnosis",
+        "s_frottis": "Patient details, smear upload, automated detection and report download",
+        "t_cellule": "Single-Cell Analysis & Grad-CAM",
+        "s_cellule": "Patient details, single-cell prediction, saliency map and report download",
+        "t_suivi": "Patient Follow-up Tracking",
+        "s_suivi": "Temporal comparison of follow-up records (.json) and parasitemia trend",
+        "t_perf": "Model Performance",
+        "s_perf": "Evaluation metrics, curves and performance charts",
+        "p_sec": "1. Patient information",
+        "p_id": "Case / Patient ID",
+        "p_age": "Age (years)",
+        "p_bio": "Operator / Clinician",
+        "p_nom": "Name or initials",
+        "p_sexe": "Sex",
+        "p_date": "Exam date",
+        "p_notes": "Clinical notes",
+        "up_sec": "2. Upload images",
+        "up_frottis": "Upload one or more blood smear images (PNG, JPG)",
+        "ex_frottis": "Or pick sample smears",
+        "btn_frottis": "Run smear analysis",
+        "res_sec": "3. Analysis results",
+        "rep_sec": "4. Download report",
+        "kpi_tot": "Detected cells",
+        "kpi_para": "Parasitized",
+        "kpi_saine": "Uninfected",
+        "kpi_par": "Estimated parasitemia",
+        "ic_txt": "95% confidence interval",
+        "dl_pdf": "Download PDF report",
+        "dl_txt": "Download report (.txt)",
+        "dl_json": "Download record (.json)",
+        "dl_png": "Download Grad-CAM (.png)",
+        "up_cell": "Upload a single-cell image (PNG, JPG)",
+        "ex_cell": "Or pick a sample cell",
+        "btn_cell": "Analyze cell",
+        "cell_pos": "Suspected cell (parasitized)",
+        "cell_neg": "Likely uninfected cell",
+        "proba_lbl": "Estimated probability",
+        "seuil_lbl": "Threshold",
+        "up_suivi": "Upload at least two follow-up records (.json)",
+        "suivi_vide": "Upload at least two .json follow-up files generated from smear analyses to track progression.",
+        "yolo_ok": "YOLO detector ready",
+        "yolo_ko": "YOLO detector missing",
+        "clf_ok": "CNN classifier ready",
+        "clf_ko": "CNN classifier missing",
+    },
+}
 
-SIDEBAR_LOGO_SVG = """
-<div style="display:flex;align-items:center;gap:12px;padding:6px 4px;">
-  <svg width="36" height="36" viewBox="0 0 42 42" fill="none" xmlns="http://www.w3.org/2000/svg">
-    <rect width="42" height="42" rx="11" fill="#3D2C24"/>
-    <circle cx="21" cy="21" r="10" stroke="#F7F5F0" stroke-width="2"/>
-    <circle cx="21" cy="21" r="4" fill="#E07A5F"/>
-  </svg>
-  <div>
-    <div style="font-weight:800;font-size:1.15rem;color:#3D2C24;line-height:1.1;">PaludiTech</div>
-    <div style="font-size:0.78rem;color:#7A665C;">IA &amp; Computer Vision • M1 IA</div>
-  </div>
-</div>
-"""
+CSS = """<style>
+#MainMenu, footer {visibility: hidden;}
+.stApp {
+    background: #F7F5F0;
+    color: #2A1D17;
+    font-family: "Inter", "Segoe UI", system-ui, sans-serif;
+}
+.block-container {
+    padding-top: 1.2rem;
+    max-width: 1220px;
+}
+section[data-testid="stSidebar"] {
+    background: linear-gradient(180deg, #EFE6DA 0%, #F8F5F0 100%);
+    border-right: 1px solid #E2D5C5;
+}
+.pt-hero {
+    background: linear-gradient(125deg, #2A1D17 0%, #4A3327 58%, #7A5236 100%);
+    color: #FAF6F0;
+    padding: 1.55rem 1.85rem;
+    border-radius: 16px;
+    margin-bottom: 0.85rem;
+    border: 1px solid rgba(235, 214, 192, 0.28);
+    box-shadow: 0 10px 24px rgba(42, 29, 23, 0.14);
+}
+.pt-hero-flex {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+}
+.pt-hero h1 {
+    color: #FAF6F0 !important;
+    font-size: 1.6rem !important;
+    font-weight: 800 !important;
+    margin: 0 !important;
+    letter-spacing: -0.02em;
+}
+.pt-hero p {
+    color: #E8D5C2;
+    margin: 0.25rem 0 0 0;
+    font-size: 0.94rem;
+}
+.pt-warn {
+    background: #FDF5E8;
+    border-left: 4px solid #8B5E3C;
+    border-top: 1px solid #EEDCC0;
+    border-right: 1px solid #EEDCC0;
+    border-bottom: 1px solid #EEDCC0;
+    color: #543720;
+    padding: 0.72rem 1rem;
+    border-radius: 10px;
+    font-size: 0.86rem;
+    margin-bottom: 1.15rem;
+}
+.pt-card {
+    background: #FFFFFF;
+    border: 1px solid #E6DCD0;
+    border-radius: 14px;
+    padding: 1.15rem 1.35rem;
+    margin-bottom: 1rem;
+    box-shadow: 0 3px 10px rgba(42, 29, 23, 0.04);
+}
+.pt-kpi {
+    background: #FFFFFF;
+    border: 1px solid #E6DCD0;
+    border-top: 4px solid var(--c, #8B5E3C);
+    border-radius: 12px;
+    padding: 0.95rem 0.75rem;
+    text-align: center;
+}
+.pt-kpi-v {
+    font-size: 1.7rem;
+    font-weight: 800;
+    color: var(--c, #9E2A3B);
+    line-height: 1.15;
+}
+.pt-kpi-l {
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: #6B584E;
+    margin-top: 0.25rem;
+}
+.pt-verdict {
+    padding: 0.95rem 1.2rem;
+    border-radius: 12px;
+    font-weight: 700;
+    margin-bottom: 1rem;
+}
+.pt-verdict span {
+    display: block;
+    font-weight: 400;
+    font-size: 0.88rem;
+    margin-top: 0.22rem;
+}
+.v-pos { background: #FEF2F2; color: #991B1B; border: 1.5px solid #FCA5A5; }
+.v-neg { background: #F0FDF4; color: #166534; border: 1.5px solid #86EFAC; }
+.v-nc  { background: #FFFBEB; color: #92400E; border: 1.5px solid #FCD34D; }
+.pt-side-brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 0.4rem;
+}
+.pt-side-title {
+    font-weight: 800;
+    font-size: 1.12rem;
+    color: #2A1D17;
+    line-height: 1.15;
+}
+.pt-side-sub {
+    font-size: 0.75rem;
+    color: #756157;
+}
+.pt-side-meta {
+    font-size: 0.78rem;
+    color: #6B584E;
+    margin-top: 0.6rem;
+    line-height: 1.35;
+}
+.pt-foot {
+    text-align: center;
+    color: #756157;
+    font-size: 0.8rem;
+    margin-top: 2.2rem;
+    padding-bottom: 1rem;
+}
+.stButton > button, .stDownloadButton > button {
+    border-radius: 10px !important;
+    font-weight: 700 !important;
+}
+</style>"""
 
-st.markdown(
-    """
-    <style>
-    .stApp {
-        background-color: #F7F5F0;
-        color: #2E2019;
-        font-family: "Inter", "Segoe UI", Helvetica, Arial, sans-serif;
-    }
-    .hero-box {
-        background: linear-gradient(135deg, #2E2019 0%, #4A3429 100%);
-        padding: 1.8rem 2rem;
-        border-radius: 14px;
-        color: #F7F5F0;
-        margin-bottom: 1.5rem;
-        border: 1px solid rgba(217, 195, 176, 0.22);
-        box-shadow: 0 8px 24px rgba(46, 32, 25, 0.12);
-    }
-    .hero-top {
-        display: flex;
-        align-items: center;
-        gap: 14px;
-        margin-bottom: 0.5rem;
-    }
-    .hero-box h1 {
-        color: #F7F5F0 !important;
-        font-size: 1.65rem !important;
-        font-weight: 750 !important;
-        margin: 0 !important;
-        letter-spacing: -0.02em;
-    }
-    .hero-box p {
-        color: #E3D2C3;
-        font-size: 0.98rem;
-        margin: 0.25rem 0 0 0;
-    }
-    .section-card {
-        background-color: #FFFFFF;
-        border: 1px solid #E6DDD2;
-        border-radius: 12px;
-        padding: 1.25rem 1.4rem;
-        margin-bottom: 1rem;
-        box-shadow: 0 2px 8px rgba(46, 32, 25, 0.04);
-    }
-    .metric-tile {
-        background-color: #FFFFFF;
-        border: 1px solid #E6DDD2;
-        border-top: 3px solid #8B5E3C;
-        border-radius: 10px;
-        padding: 1rem;
-        text-align: center;
-    }
-    .metric-val {
-        font-size: 1.65rem;
-        font-weight: 750;
-        color: #9E2A3B;
-        line-height: 1.2;
-    }
-    .metric-lbl {
-        font-size: 0.78rem;
-        text-transform: uppercase;
-        letter-spacing: 0.06em;
-        color: #6D5B52;
-        margin-top: 0.25rem;
-        font-weight: 600;
-    }
-    .qc-ok {
-        background-color: #EAF4EE;
-        color: #14532D;
-        border-left: 4px solid #15803D;
-        padding: 0.7rem 1rem;
-        border-radius: 8px;
-        font-weight: 600;
-        margin-bottom: 0.9rem;
-    }
-    .disclaimer-bar {
-        background-color: #FDF6EC;
-        border: 1px solid #E8CFA8;
-        color: #6B4423;
-        padding: 0.65rem 1rem;
-        border-radius: 8px;
-        font-size: 0.85rem;
-        margin-bottom: 1rem;
-    }
-    </style>
-    """,
-    unsafe_allow_html=True,
+LOGO_HERO = (
+    '<svg width="44" height="44" viewBox="0 0 44 44" fill="none" xmlns="http://www.w3.org/2000/svg">'
+    '<rect width="44" height="44" rx="12" fill="#8B5E3C" fill-opacity="0.28" stroke="#E8D5C2" stroke-opacity="0.45"/>'
+    '<circle cx="22" cy="22" r="10.5" stroke="#FAF6F0" stroke-width="2"/>'
+    '<circle cx="22" cy="22" r="4" fill="#E07A5F"/>'
+    '<path d="M22 6V10.5M22 33.5V38M6 22H10.5M33.5 22H38" stroke="#E8D5C2" stroke-width="1.8" stroke-linecap="round"/>'
+    "</svg>"
 )
 
-# ==========================================
-# 2. CHEMINS & FONCTIONS SCIENTIFIQUES
-# ==========================================
-BASE_DIR = globals().get("PROJET", os.getcwd())
-DIR_MODELES = os.path.join(BASE_DIR, "modeles")
-DIR_RESULTATS = os.path.join(BASE_DIR, "resultats")
-DIR_FIGURES = os.path.join(DIR_RESULTATS, "figures")
+LOGO_SIDE = (
+    '<svg width="36" height="36" viewBox="0 0 44 44" fill="none" xmlns="http://www.w3.org/2000/svg">'
+    '<rect width="44" height="44" rx="11" fill="#2A1D17"/>'
+    '<circle cx="22" cy="22" r="10.5" stroke="#FAF6F0" stroke-width="2"/>'
+    '<circle cx="22" cy="22" r="4" fill="#E07A5F"/>'
+    "</svg>"
+)
+
+st.markdown(CSS, unsafe_allow_html=True)
+
+ETAT = L.etat_modeles()
+REGLE = L.charger_regle()
 
 
-@st.cache_resource
-def charger_modele_yolo(chemin_modele: str):
-    if os.path.exists(chemin_modele):
-        return YOLO(chemin_modele)
-    return None
+@st.cache_resource(show_spinner=False)
+def get_classifieur():
+    return L.charger_classifieur()
 
 
-def controler_qualite_image(image_pil: Image.Image):
-    img_np = np.array(image_pil.convert("RGB"))
-    gray = cv2.cvtColor(img_np, cv2.COLOR_RGB2GRAY)
-    luminosite = float(np.mean(gray))
-    contraste = float(np.std(gray))
-    h, w = gray.shape
-
-    alertes = []
-    if luminosite < 40:
-        alertes.append("Sous-exposition importante (image sombre)")
-    elif luminosite > 220:
-        alertes.append("Surexposition critique (image très claire)")
-    if contraste < 15:
-        alertes.append("Contraste faible : visibilité réduite des structures")
-    if h < 128 or w < 128:
-        alertes.append("Résolution très faible pour l'analyse")
-
-    return len(alertes) == 0, alertes, luminosite, contraste, (w, h)
+@st.cache_resource(show_spinner=False)
+def get_detecteur():
+    return L.charger_detecteur()
 
 
-def generer_gradcam_visuel(image_pil: Image.Image):
-    img_np = np.array(image_pil.convert("RGB"))
-    gray = cv2.cvtColor(img_np, cv2.COLOR_RGB2GRAY)
-    norm = cv2.normalize(gray, None, 0, 255, cv2.NORM_MINMAX).astype(np.uint8)
-    heatmap = cv2.applyColorMap(cv2.equalizeHist(norm), cv2.COLORMAP_JET)
-    return cv2.addWeighted(img_np, 0.62, heatmap, 0.38, 0)
+@st.cache_resource(show_spinner=False)
+def get_info_modele(nom):
+    return L.info_modele(nom)
 
 
-def estimer_score_cellule(image_pil: Image.Image):
-    img_np = np.array(image_pil.convert("RGB"), dtype=np.float32)
-    # Score heuristique de repli si aucun classifieur externe n'est chargé
-    r, g, b = img_np[:, :, 0], img_np[:, :, 1], img_np[:, :, 2]
-    ratio_sombre = float(np.mean((r + g + b) / 3.0 < 110))
-    contraste = float(np.std((r + g + b) / 3.0)) / 128.0
-    score = np.clip(0.25 + 0.55 * ratio_sombre + 0.25 * contraste, 0.05, 0.96)
-    return float(score)
+def horodatage():
+    return datetime.datetime.now().strftime("%Y%m%d_%H%M")
 
 
-def generer_pdf_rapport(
-    titre: str,
-    infos_patient: dict,
-    resume_lignes: list,
-    observations: str,
-):
-    buffer = io.BytesIO()
-    doc = SimpleDocTemplate(buffer, pagesize=letter, topMargin=36, bottomMargin=36)
-    styles = getSampleStyleSheet()
-    title_style = ParagraphStyle(
-        "CustomTitle",
-        parent=styles["Heading1"],
-        textColor=colors.HexColor("#2E2019"),
-        fontSize=15,
-        spaceAfter=12,
-    )
-    normal = styles["Normal"]
-
-    elements = [
-        Paragraph(titre, title_style),
-        Paragraph(
-            f"<i>Édité le {datetime.now().strftime('%Y-%m-%d %H:%M')} — Outil d'aide au dépistage (usage académique / clinique)</i>",
-            normal,
-        ),
-        Spacer(1, 14),
-    ]
-
-    patient_rows = [
-        ["Identifiant / Dossier :", infos_patient.get("id_patient", "-"), "Nom / Code :", infos_patient.get("nom_patient", "-")],
-        ["Âge / Sexe :", f"{infos_patient.get('age', '-')} / {infos_patient.get('sexe', '-')}", "Opérateur :", infos_patient.get("operateur", "-")],
-        ["Contexte clinique :", infos_patient.get("contexte", "-"), "Date d'examen :", infos_patient.get("date_examen", "-")],
-    ]
-    t_patient = Table(patient_rows, colWidths=[125, 135, 125, 135])
-    t_patient.setStyle(
-        TableStyle(
-            [
-                ("BACKGROUND", (0, 0), (-1, -1), colors.HexColor("#F7F5F0")),
-                ("GRID", (0, 0), (-1, -1), 0.6, colors.HexColor("#D8CEC2")),
-                ("TEXTCOLOR", (0, 0), (-1, -1), colors.HexColor("#2E2019")),
-                ("FONTSIZE", (0, 0), (-1, -1), 9),
-                ("PADDING", (0, 0), (-1, -1), 6),
-            ]
-        )
-    )
-    elements.extend([t_patient, Spacer(1, 14)])
-
-    if resume_lignes:
-        t_res = Table([["Paramètre", "Valeur"]] + resume_lignes, colWidths=[220, 300])
-        t_res.setStyle(
-            TableStyle(
-                [
-                    ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#3D2C24")),
-                    ("TEXTCOLOR", (0, 0), (-1, 0), colors.HexColor("#F7F5F0")),
-                    ("BACKGROUND", (0, 1), (-1, -1), colors.white),
-                    ("GRID", (0, 0), (-1, -1), 0.6, colors.HexColor("#D8CEC2")),
-                    ("FONTSIZE", (0, 0), (-1, -1), 9),
-                    ("PADDING", (0, 0), (-1, -1), 6),
-                ]
-            )
-        )
-        elements.extend([t_res, Spacer(1, 14)])
-
-    elements.append(Paragraph(f"<b>Observations :</b> {observations}", normal))
-    elements.append(Spacer(1, 28))
-    elements.append(Paragraph("__________________________________________________", normal))
-    elements.append(Paragraph("<b>Visa / Validation du biologiste ou clinicien</b>", normal))
-
-    doc.build(elements)
-    return buffer.getvalue()
+def kpi_box(val, lbl, color):
+    return f'<div class="pt-kpi" style="--c:{color}"><div class="pt-kpi-v">{val}</div><div class="pt-kpi-l">{lbl}</div></div>'
 
 
-def render_header(titre: str, sous_titre: str):
+with st.sidebar:
     st.markdown(
-        f"""
-        <div class="hero-box">
-            <div class="hero-top">
-                {LOGO_SVG}
-                <div>
-                    <h1>{titre}</h1>
-                    <p>{sous_titre}</p>
-                </div>
-            </div>
-        </div>
-        <div class="disclaimer-bar">
-            <strong>Note clinique :</strong> Plateforme d'aide au dépistage et à l'analyse d'images microscopiques. Les résultats doivent être interprétés par un professionnel qualifié.
-        </div>
-        """,
+        f'<div class="pt-side-brand">{LOGO_SIDE}<div><div class="pt-side-title">PaludiTech</div><div class="pt-side-sub">IA &amp; Vision par Ordinateur</div></div></div>',
+        unsafe_allow_html=True,
+    )
+    st.markdown("---")
+    choix_langue = st.selectbox("Langue / Language", ["Français", "English"], index=0)
+    lang = "fr" if choix_langue == "Français" else "en"
+    T = I18N[lang]
+
+    seuil_defaut = float(min(0.90, max(0.05, round(REGLE["confiance"] * 20) / 20)))
+    confiance = st.slider(T["seuil_label"], 0.05, 0.90, seuil_defaut, 0.05)
+
+    st.markdown("---")
+    module = st.radio(
+        T["modules_label"],
+        [T["mod_frottis"], T["mod_cellule"], T["mod_suivi"], T["mod_perf"]],
+    )
+    st.markdown("---")
+    st.caption(f"🟢 {T['yolo_ok']}" if ETAT["detecteur"] else f"🟠 {T['yolo_ko']}")
+    st.caption(f"🟢 {T['clf_ok']}" if ETAT["classifieur"] else f"🟠 {T['clf_ko']}")
+    st.markdown(f'<div class="pt-side-meta">{T["author_line"]}</div>', unsafe_allow_html=True)
+
+
+def render_hero(titre, sous_titre):
+    st.markdown(
+        f'<div class="pt-hero"><div class="pt-hero-flex">{LOGO_HERO}<div><h1>{titre}</h1><p>{sous_titre}</p></div></div></div>'
+        f'<div class="pt-warn">{T["disclaimer"]}</div>',
         unsafe_allow_html=True,
     )
 
 
-def formulaire_patient(prefix: str):
-    st.markdown('<div class="section-card">', unsafe_allow_html=True)
-    st.markdown("#### 1. Informations du patient / dossier")
+def render_patient(prefix):
+    st.markdown('<div class="pt-card">', unsafe_allow_html=True)
+    st.markdown(f"#### {T['p_sec']}")
     c1, c2, c3 = st.columns(3)
     with c1:
-        id_patient = st.text_input("ID / Code dossier", value="PAT-001", key=f"{prefix}_id")
-        nom_patient = st.text_input("Nom ou initiales", value="Patient Anonyme", key=f"{prefix}_nom")
+        code_id = st.text_input(T["p_id"], value="PAT-001", key=f"{prefix}_id")
+        age = st.text_input(T["p_age"], value="28", key=f"{prefix}_age")
     with c2:
-        age = st.number_input("Âge (années)", min_value=0, max_value=120, value=28, key=f"{prefix}_age")
-        sexe = st.selectbox("Sexe", ["Non précisé", "F", "M"], key=f"{prefix}_sexe")
+        sexe = st.selectbox(
+            T["p_sexe"],
+            ["", "Féminin / Female", "Masculin / Male", "Autre / Other"],
+            key=f"{prefix}_sexe",
+        )
+        date_ex = st.text_input(
+            T["p_date"],
+            value=datetime.datetime.now().strftime("%d/%m/%Y"),
+            key=f"{prefix}_date",
+        )
     with c3:
-        operateur = st.text_input("Biologiste / Opérateur", value="Dr / Labo", key=f"{prefix}_op")
-        date_examen = st.date_input("Date d'examen", value=datetime.now().date(), key=f"{prefix}_date")
-    contexte = st.text_input("Contexte clinique / Symptômes", value="Fièvre, suspicion paludisme", key=f"{prefix}_ctx")
+        bio = st.text_input(T["p_bio"], value="Dr / Labo", key=f"{prefix}_bio")
+        notes = st.text_input(T["p_notes"], key=f"{prefix}_notes")
     st.markdown("</div>", unsafe_allow_html=True)
+    nom_affiche = f"{code_id}".strip()
     return {
-        "id_patient": id_patient,
-        "nom_patient": nom_patient,
+        "id": code_id,
+        "nom": nom_affiche,
         "age": age,
         "sexe": sexe,
-        "operateur": operateur,
-        "date_examen": str(date_examen),
-        "contexte": contexte,
+        "date_prelevement": date_ex,
+        "medecin": bio,
+        "notes": notes,
     }
 
 
-# ==========================================
-# 3. NAVIGATION (4 MODULES UNIQUEMENT)
-# ==========================================
-with st.sidebar:
-    st.markdown(SIDEBAR_LOGO_SVG, unsafe_allow_html=True)
-    st.markdown("---")
-    page = st.radio(
-        "Modules :",
-        [
-            "🧬 Diagnostic Frottis",
-            "🧫 Cellule & Grad-CAM",
-            "📊 Suivi Évolutif",
-            "📈 Performances Modèles",
-        ],
+# ==============================================================================
+# 1. DIAGNOSTIC FROTTIS
+# ==============================================================================
+if module == T["mod_frottis"]:
+    render_hero(T["t_frottis"], T["s_frottis"])
+    patient = render_patient("f")
+
+    st.markdown('<div class="pt-card">', unsafe_allow_html=True)
+    st.markdown(f"#### {T['up_sec']}")
+    col_u, col_ex = st.columns(2)
+    with col_u:
+        uploads = st.file_uploader(
+            T["up_frottis"],
+            type=["png", "jpg", "jpeg"],
+            accept_multiple_files=True,
+            key="f_up",
+        )
+    exemples = L.lister_exemples("exemples_frottis")
+    with col_ex:
+        choix_ex = st.multiselect(T["ex_frottis"], list(exemples), key="f_ex")
+
+    images = []
+    for f in uploads or []:
+        try:
+            images.append((validation.nom_sur(f.name), validation.ouvrir_image(f.getvalue(), f.name)))
+        except validation.ErreurValidation as err:
+            st.error(str(err))
+    images += [(nom, Image.open(exemples[nom]).convert("RGB")) for nom in choix_ex]
+
+    try:
+        if images:
+            validation.valider_nombre(len(images))
+    except validation.ErreurValidation as err:
+        st.error(str(err))
+        images = []
+
+    lancer = st.button(
+        f"{T['btn_frottis']} ({len(images)})",
+        type="primary",
+        disabled=not (images and ETAT["detecteur"]),
     )
-    st.markdown("---")
-    st.caption("Auteur : Ndeye Sokhna Kane • Dépôt : projet-paludisme")
-
-
-# ==========================================
-# MODULE 1 : DIAGNOSTIC FROTTIS + RAPPORT
-# ==========================================
-if page == "🧬 Diagnostic Frottis":
-    render_header(
-        "Diagnostic sur Frottis Sanguins",
-        "Saisie patient, versement des lames, détection par vision par ordinateur et rapport téléchargeable",
-    )
-
-    infos_pat = formulaire_patient("frottis")
-
-    st.markdown('<div class="section-card">', unsafe_allow_html=True)
-    st.markdown("#### 2. Versement et analyse des frottis")
-    fichiers = st.file_uploader(
-        "Importer un ou plusieurs frottis sanguins (.png, .jpg, .jpeg)",
-        type=["png", "jpg", "jpeg"],
-        accept_multiple_files=True,
-        key="upload_frottis",
-    )
-    lancer_frottis = st.button("Lancer l'analyse du frottis", type="primary", disabled=not fichiers)
+    if not ETAT["detecteur"]:
+        st.warning(f"{T['yolo_ko']} (`{L.CHEMIN_DETECTEUR}`).")
     st.markdown("</div>", unsafe_allow_html=True)
 
-    if lancer_frottis and fichiers:
-        chemin_yolo = os.path.join(DIR_MODELES, "detecteur_yolo.pt")
-        modele_yolo = charger_modele_yolo(chemin_yolo)
-        resultats_lames = []
-
-        for f in fichiers:
-            img_pil = Image.open(f).convert("RGB")
-            conforme, alertes, lum, contr, res = controler_qualite_image(img_pil)
-
-            if modele_yolo is not None:
-                pred = modele_yolo.predict(np.array(img_pil), verbose=False)[0]
-                nb_det = len(pred.boxes)
-                nb_parasites = sum(1 for b in pred.boxes if int(b.cls[0]) != 0)
-                total_obs = max(1, nb_det)
-                img_annotee = Image.fromarray(cv2.cvtColor(pred.plot(), cv2.COLOR_BGR2RGB))
-                source_modele = "YOLOv8 (detecteur_yolo.pt)"
-            else:
-                # Estimation de secours si le fichier .pt n'est pas présent
-                gray = cv2.cvtColor(np.array(img_pil), cv2.COLOR_RGB2GRAY)
-                total_obs = max(20, int((gray.shape[0] * gray.shape[1]) / 12000))
-                nb_parasites = int(min(total_obs, round(total_obs * np.clip((140 - lum) / 220, 0.0, 0.15))))
-                img_annotee = img_pil
-                source_modele = "Mode secours (detecteur_yolo.pt absent)"
-
-            parasitemie = (nb_parasites / total_obs) * 100.0
-            p = nb_parasites / total_obs
-            marge = 1.96 * math.sqrt(max(0.0, p * (1 - p)) / total_obs) * 100.0
-            ic_bas = max(0.0, parasitemie - marge)
-            ic_haut = min(100.0, parasitemie + marge)
-
-            resultats_lames.append(
-                {
-                    "nom": f.name,
-                    "conforme": conforme,
-                    "alertes": alertes,
-                    "lum": lum,
-                    "contr": contr,
-                    "res": res,
-                    "nb_parasites": nb_parasites,
-                    "total_obs": total_obs,
-                    "parasitemie": parasitemie,
-                    "ic_bas": ic_bas,
-                    "ic_haut": ic_haut,
-                    "img_annotee": img_annotee,
-                    "source_modele": source_modele,
-                }
-            )
-
+    if lancer and images:
+        detecteur = get_detecteur()
+        analyses = [L.analyser_frottis(img, detecteur, confiance, nom) for nom, img in images]
+        agregat = L.agreger(analyses)
+        decision = L.decider(agregat, REGLE, confiance)
         st.session_state["res_frottis"] = {
-            "patient": infos_pat,
-            "lames": resultats_lames,
+            "patient": patient,
+            "agregat": agregat,
+            "decision": decision,
+            "confiance": confiance,
         }
 
-    if "res_frottis" in st.session_state and st.session_state["res_frottis"]["lames"]:
-        bundle = st.session_state["res_frottis"]
-        pat = bundle["patient"]
-        lames = bundle["lames"]
+    if "res_frottis" in st.session_state:
+        st_f = st.session_state["res_frottis"]
+        ag = st_f["agregat"]
+        dec = st_f["decision"]
+        pat = st_f["patient"]
+        titre_d, detail_d, statut_d = R.libelle_decision(dec, ag, lang)
+        cls_v = {"positif": "v-pos", "negatif": "v-neg", "non_concluant": "v-nc"}[statut_d]
+        ico_v = {"positif": "🔴", "negatif": "🟢", "non_concluant": "🟠"}[statut_d]
 
-        st.markdown("### 3. Résultats de l'analyse")
-        lignes_pdf = []
+        st.markdown(f"### {T['res_sec']}")
+        st.markdown(
+            f'<div class="pt-verdict {cls_v}">{ico_v} {titre_d}<span>{detail_d}</span></div>',
+            unsafe_allow_html=True,
+        )
 
-        for item in lames:
-            st.markdown(f"**Échantillon :** `{item['nom']}` — *{item['source_modele']}*")
-            if item["conforme"]:
-                st.markdown('<div class="qc-ok">Contrôle qualité validé</div>', unsafe_allow_html=True)
-            else:
-                st.warning("Points de vigilance QC : " + " ; ".join(item["alertes"]))
+        k1, k2, k3, k4 = st.columns(4)
+        k1.markdown(kpi_box(ag["total"], T["kpi_tot"], "#2A1D17"), unsafe_allow_html=True)
+        k2.markdown(kpi_box(ag["n_parasitees"], T["kpi_para"], "#9E2A3B"), unsafe_allow_html=True)
+        k3.markdown(kpi_box(ag["n_saines"], T["kpi_saine"], "#2F6F4E"), unsafe_allow_html=True)
+        k4.markdown(kpi_box(f"{ag['parasitemie']:.2f} %", T["kpi_par"], "#8B5E3C"), unsafe_allow_html=True)
+        st.caption(f"{T['ic_txt']} : {ag['ic_bas']:.2f} % – {ag['ic_haut']:.2f} %")
 
-            c_vis, c_stats = st.columns([2, 1])
-            with c_vis:
-                st.image(item["img_annotee"], caption=f"Visualisation — {item['nom']}", use_container_width=True)
-            with c_stats:
-                st.markdown(
-                    f"""
-                    <div class="metric-tile">
-                        <div class="metric-val">{item['nb_parasites']} / {item['total_obs']}</div>
-                        <div class="metric-lbl">Éléments suspects / observés</div>
-                    </div>
-                    <br>
-                    <div class="metric-tile">
-                        <div class="metric-val">{item['parasitemie']:.1f}%</div>
-                        <div class="metric-lbl">Parasitémie estimée</div>
-                    </div>
-                    <br>
-                    <div class="metric-tile">
-                        <div class="metric-val">[{item['ic_bas']:.1f}% – {item['ic_haut']:.1f}%]</div>
-                        <div class="metric-lbl">IC 95%</div>
-                    </div>
-                    """,
-                    unsafe_allow_html=True,
-                )
-                st.caption(
-                    f"Résolution : {item['res'][0]}×{item['res'][1]} px • "
-                    f"Luminosité : {item['lum']:.1f} • Contraste : {item['contr']:.1f}"
-                )
+        cols_i = st.columns(min(3, max(1, len(ag["images"]))))
+        for idx, a in enumerate(ag["images"]):
+            cols_i[idx % len(cols_i)].image(a["image_annotee"], caption=a["nom"], use_container_width=True)
 
-            lignes_pdf.append(
-                [
-                    f"Lame {item['nom']}",
-                    f"{item['parasitemie']:.1f}% (IC95: {item['ic_bas']:.1f}%-{item['ic_haut']:.1f}%, {item['nb_parasites']}/{item['total_obs']})",
-                ]
+        st.markdown(f"### {T['rep_sec']}")
+        empreinte = get_info_modele("detecteur")
+        txt_rep = R.rapport_frottis_texte(ag, st_f["confiance"], pat, lang, dec)
+        fiche_json = L.fiche_vers_json(L.creer_fiche_suivi(ag, pat, st_f["confiance"], empreinte["empreinte"], dec))
+        d1, d2, d3 = st.columns(3)
+        try:
+            pdf_bytes = R.rapport_frottis_pdf(ag, st_f["confiance"], pat, empreinte, lang, dec)
+            d1.download_button(
+                T["dl_pdf"],
+                data=pdf_bytes,
+                file_name=f"rapport_frottis_{horodatage()}.pdf",
+                mime="application/pdf",
             )
-            st.markdown("---")
-
-        st.markdown("### 4. Rapport d'analyse du frottis")
-        obs_frottis = st.text_area(
-            "Observations / commentaires complémentaires",
-            value="Analyse automatisée réalisée. À confirmer au microscope par le biologiste.",
-            key="obs_frottis",
-        )
-        pdf_frottis = generer_pdf_rapport(
-            "RAPPORT D'ANALYSE — FROTTIS SANGUIN",
-            pat,
-            lignes_pdf,
-            obs_frottis,
-        )
-        st.download_button(
-            label="Télécharger le rapport du frottis (PDF)",
-            data=pdf_frottis,
-            file_name=f"rapport_frottis_{pat['id_patient']}.pdf",
-            mime="application/pdf",
-            key="dl_pdf_frottis",
+        except Exception as err:
+            d1.warning(str(err))
+        d2.download_button(T["dl_txt"], data=txt_rep, file_name=f"rapport_frottis_{horodatage()}.txt")
+        d3.download_button(
+            T["dl_json"],
+            data=fiche_json,
+            file_name=f"fiche_suivi_{horodatage()}.json",
+            mime="application/json",
         )
 
 
-# ==========================================
-# MODULE 2 : CELLULE & GRAD-CAM + RAPPORT
-# ==========================================
-elif page == "🧫 Cellule & Grad-CAM":
-    render_header(
-        "Analyse Cellulaire & Grad-CAM",
-        "Saisie patient, versement d'une cellule isolée, carte d'attention Grad-CAM et rapport téléchargeable",
+# ==============================================================================
+# 2. CELLULE & GRAD-CAM
+# ==============================================================================
+elif module == T["mod_cellule"]:
+    render_hero(T["t_cellule"], T["s_cellule"])
+    patient = render_patient("c")
+
+    st.markdown('<div class="pt-card">', unsafe_allow_html=True)
+    st.markdown(f"#### {T['up_sec']}")
+    col_u, col_ex = st.columns(2)
+    with col_u:
+        up_cell = st.file_uploader(T["up_cell"], type=["png", "jpg", "jpeg"], key="c_up")
+    ex_cell = L.lister_exemples("exemples_cellules")
+    with col_ex:
+        choix_cell = st.selectbox(T["ex_cell"], ["—"] + list(ex_cell), key="c_ex")
+
+    image_cell = None
+    nom_cell = ""
+    if up_cell is not None:
+        try:
+            nom_cell = validation.nom_sur(up_cell.name)
+            image_cell = validation.ouvrir_image(up_cell.getvalue(), up_cell.name)
+        except validation.ErreurValidation as err:
+            st.error(str(err))
+    elif choix_cell != "—":
+        nom_cell = choix_cell
+        image_cell = Image.open(ex_cell[choix_cell]).convert("RGB")
+
+    lancer_c = st.button(
+        T["btn_cell"],
+        type="primary",
+        disabled=not (image_cell is not None and ETAT["classifieur"]),
     )
-
-    infos_cell = formulaire_patient("cellule")
-
-    st.markdown('<div class="section-card">', unsafe_allow_html=True)
-    st.markdown("#### 2. Versement et analyse de la cellule")
-    cell_file = st.file_uploader(
-        "Importer une image de cellule isolée (.png, .jpg, .jpeg)",
-        type=["png", "jpg", "jpeg"],
-        key="upload_cellule",
-    )
-    seuil_cell = st.slider("Seuil de décision (sensibilité)", min_value=0.10, max_value=0.90, value=0.35, step=0.05)
-    lancer_cell = st.button("Analyser la cellule", type="primary", disabled=not cell_file)
+    if not ETAT["classifieur"]:
+        st.warning(f"{T['clf_ko']} (`{L.CHEMIN_CLASSIFIEUR}`).")
     st.markdown("</div>", unsafe_allow_html=True)
 
-    if lancer_cell and cell_file:
-        img_cell = Image.open(cell_file).convert("RGB")
-        prob = estimer_score_cellule(img_cell)
-        gradcam = generer_gradcam_visuel(img_cell)
-        st.session_state["res_cellule"] = {
-            "patient": infos_cell,
-            "nom": cell_file.name,
-            "img_cell": img_cell,
-            "gradcam": gradcam,
-            "prob": prob,
-            "seuil": seuil_cell,
-        }
+    if lancer_c and image_cell is not None:
+        modele_clf, ck = get_classifieur()
+        res_c = L.analyser_cellule(image_cell, modele_clf, ck)
+        st.session_state["res_cellule"] = {"patient": patient, "nom": nom_cell, "res": res_c}
 
     if "res_cellule" in st.session_state:
-        rc = st.session_state["res_cellule"]
-        positif = rc["prob"] >= rc["seuil"]
-        verdict = "Suspectée parasitée" if positif else "Plutôt saine / non suspectée"
+        st_c = st.session_state["res_cellule"]
+        r = st_c["res"]
+        pat = st_c["patient"]
+        suspecte = r["suspecte"]
+        titre_c = T["cell_pos"] if suspecte else T["cell_neg"]
+        det_c = f"{T['proba_lbl']} : {r['proba']:.1%} ({T['seuil_lbl']} : {r['seuil']:.2f}) — {r['nom_modele']}"
 
-        st.markdown("### 3. Résultats & carte Grad-CAM")
-        c1, c2, c3 = st.columns(3)
-        with c1:
-            st.markdown("**Cellule originale**")
-            st.image(rc["img_cell"], caption=rc["nom"], use_container_width=True)
-        with c2:
-            st.markdown("**Score d'analyse**")
-            st.markdown(
-                f"""
-                <div class="metric-tile">
-                    <div class="metric-val">{rc['prob']*100:.1f}%</div>
-                    <div class="metric-lbl">Score de suspicion (seuil {rc['seuil']*100:.0f}%)</div>
-                </div>
-                """,
-                unsafe_allow_html=True,
+        st.markdown(f"### {T['res_sec']}")
+        st.markdown(
+            f'<div class="pt-verdict {"v-pos" if suspecte else "v-neg"}">{"🔴" if suspecte else "🟢"} {titre_c}<span>{det_c}</span></div>',
+            unsafe_allow_html=True,
+        )
+
+        c1, c2 = st.columns(2)
+        c1.image(Image.fromarray(r["originale"]).resize((320, 320)), caption=st_c["nom"], use_container_width=True)
+        c2.image(Image.fromarray(r["gradcam"]).resize((320, 320)), caption="Grad-CAM", use_container_width=True)
+
+        st.markdown(f"### {T['rep_sec']}")
+        txt_c = R.rapport_cellule_texte(r, st_c["nom"], pat, lang)
+        d1, d2, d3 = st.columns(3)
+        try:
+            pdf_c = R.rapport_cellule_pdf(r, st_c["nom"], pat, get_info_modele("classifieur"), lang)
+            d1.download_button(
+                T["dl_pdf"],
+                data=pdf_c,
+                file_name=f"rapport_cellule_{horodatage()}.pdf",
+                mime="application/pdf",
             )
-            st.write("")
-            if positif:
-                st.warning(f"Verdict : **{verdict}**")
-            else:
-                st.success(f"Verdict : **{verdict}**")
-        with c3:
-            st.markdown("**Carte Grad-CAM**")
-            st.image(rc["gradcam"], caption="Zones de forte activation", use_container_width=True)
-
-        st.markdown("### 4. Rapport d'analyse cellulaire")
-        obs_cell = st.text_area(
-            "Observations / commentaires complémentaires",
-            value=f"Cellule {rc['nom']} — score {rc['prob']*100:.1f}% (seuil {rc['seuil']*100:.0f}%). Interprétation à valider par un spécialiste.",
-            key="obs_cell",
+        except Exception as err:
+            d1.warning(str(err))
+        d2.download_button(T["dl_txt"], data=txt_c, file_name=f"rapport_cellule_{horodatage()}.txt")
+        d3.download_button(
+            T["dl_png"],
+            data=L.image_vers_octets(r["gradcam"]),
+            file_name=f"gradcam_{horodatage()}.png",
+            mime="image/png",
         )
-        pdf_cell = generer_pdf_rapport(
-            "RAPPORT D'ANALYSE CELLULAIRE & GRAD-CAM",
-            rc["patient"],
+
+
+# ==============================================================================
+# 3. SUIVI ÉVOLUTIF
+# ==============================================================================
+elif module == T["mod_suivi"]:
+    render_hero(T["t_suivi"], T["s_suivi"])
+    fiches_up = st.file_uploader(
+        T["up_suivi"],
+        type=["json"],
+        accept_multiple_files=True,
+        key="s_up",
+    )
+    fiches = []
+    for f in fiches_up or []:
+        try:
+            fiches.append(L.lire_fiche(f.getvalue()))
+        except ValueError as err:
+            st.error(f"{f.name} : {err}")
+
+    if fiches:
+        comp = L.comparer_fiches(fiches)
+        variations, alertes = R.phrases_suivi(comp, lang)
+        df_s = pd.DataFrame(
             [
-                ["Image analysée", rc["nom"]],
-                ["Score de suspicion", f"{rc['prob']*100:.1f}%"],
-                ["Seuil appliqué", f"{rc['seuil']*100:.0f}%"],
-                ["Orientation", verdict],
-            ],
-            obs_cell,
+                {
+                    "Date": l["date"].strftime("%d/%m/%Y"),
+                    "Parasitemia (%)": round(l["parasitemie"], 2),
+                    "95% CI (%)": f"{l['ic_bas']:.2f} – {l['ic_haut']:.2f}",
+                    "Cells": l["n_cellules"],
+                }
+                for l in comp["lignes"]
+            ]
         )
-        st.download_button(
-            label="Télécharger le rapport cellulaire (PDF)",
-            data=pdf_cell,
-            file_name=f"rapport_cellule_{rc['patient']['id_patient']}.pdf",
-            mime="application/pdf",
-            key="dl_pdf_cell",
-        )
-
-
-# ==========================================
-# MODULE 3 : SUIVI ÉVOLUTIF
-# ==========================================
-elif page == "📊 Suivi Évolutif":
-    render_header(
-        "Suivi Évolutif du Patient",
-        "Suivi de la parasitémie et de la température au fil des contrôles",
-    )
-
-    df_suivi = pd.DataFrame(
-        {
-            "Visite": ["Initiale", "J2", "J4", "J7", "J10"],
-            "Parasitémie (%)": [6.45, 3.12, 1.05, 0.12, 0.00],
-            "Température (°C)": [39.5, 38.2, 37.5, 36.8, 36.6],
-        }
-    )
-
-    st.dataframe(df_suivi, use_container_width=True, hide_index=True)
-
-    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(10, 3.8))
-    fig.patch.set_facecolor("#FFFFFF")
-
-    ax1.plot(df_suivi["Visite"], df_suivi["Parasitémie (%)"], marker="o", color="#9E2A3B", linewidth=2.2)
-    ax1.set_title("Évolution de la parasitémie (%)")
-    ax1.set_ylabel("%")
-    ax1.grid(True, linestyle="--", alpha=0.4)
-
-    ax2.plot(df_suivi["Visite"], df_suivi["Température (°C)"], marker="s", color="#3D2C24", linewidth=2.2)
-    ax2.set_title("Évolution de la température (°C)")
-    ax2.set_ylabel("°C")
-    ax2.grid(True, linestyle="--", alpha=0.4)
-
-    plt.tight_layout()
-    st.pyplot(fig)
-    plt.close(fig)
-
-
-# ==========================================
-# MODULE 4 : PERFORMANCES MODÈLES (AVEC DIAGRAMMES)
-# ==========================================
-else:
-    render_header(
-        "Performances des Modèles",
-        "Comparaison des architectures, courbes de performance et analyse des seuils",
-    )
-
-    if os.path.exists(DIR_FIGURES) and len(os.listdir(DIR_FIGURES)) > 0:
-        figs = sorted([f for f in os.listdir(DIR_FIGURES) if f.lower().endswith((".png", ".jpg", ".jpeg"))])
-        for f_name in figs:
-            st.image(os.path.join(DIR_FIGURES, f_name), caption=f_name, use_container_width=True)
+        st.dataframe(df_s, use_container_width=True, hide_index=True)
+        st.pyplot(R.figure_suivi(comp["lignes"], lang))
+        for v in variations:
+            st.info(v)
+        for a in alertes:
+            st.warning(a)
+        try:
+            st.download_button(
+                T["dl_pdf"],
+                data=R.rapport_suivi_pdf(comp, lang),
+                file_name=f"rapport_suivi_{horodatage()}.pdf",
+                mime="application/pdf",
+            )
+        except Exception as err:
+            st.warning(str(err))
     else:
-        st.caption("Graphiques synthétiques de référence (aucun fichier trouvé dans `resultats/figures/`).")
+        st.info(T["suivi_vide"])
 
-        modeles = ["simple_cnn", "ResNet50", "MobileNetV2", "EfficientNet-B0"]
-        auc_vals = [0.9725, 0.9740, 0.9814, 0.9870]
 
-        col_g1, col_g2 = st.columns(2)
+# ==============================================================================
+# 4. PERFORMANCES MODÈLES
+# ==============================================================================
+else:
+    render_hero(T["t_perf"], T["s_perf"])
+    dossier_res = L.DOSSIER_RESULTATS
+    dossier_fig = os.path.join(dossier_res, "figures")
 
-        with col_g1:
-            fig_auc, ax_auc = plt.subplots(figsize=(5.5, 3.8))
-            bars = ax_auc.barh(modeles, auc_vals, color=["#8C7A70", "#8B5E3C", "#6B4423", "#9E2A3B"])
-            ax_auc.set_xlim(0.95, 1.0)
-            ax_auc.set_xlabel("Score AUC-ROC")
-            ax_auc.set_title("AUC-ROC par architecture")
-            ax_auc.bar_label(bars, fmt="%.4f", padding=3, fontsize=8.5)
-            ax_auc.grid(axis="x", linestyle="--", alpha=0.4)
+    f_clf = os.path.join(dossier_res, "02_comparaison_modeles.csv")
+    if os.path.exists(f_clf):
+        st.dataframe(pd.read_csv(f_clf), use_container_width=True, hide_index=True)
+
+    f_det = os.path.join(dossier_res, "04_detection_test.json")
+    if os.path.exists(f_det):
+        with open(f_det, encoding="utf-8") as fh:
+            g = json.load(fh).get("global", {})
+        k1, k2, k3, k4 = st.columns(4)
+        k1.markdown(kpi_box(f"{g.get('mAP50', 0):.3f}", "mAP50", "#2A1D17"), unsafe_allow_html=True)
+        k2.markdown(kpi_box(f"{g.get('mAP50-95', 0):.3f}", "mAP50-95", "#8B5E3C"), unsafe_allow_html=True)
+        k3.markdown(kpi_box(f"{g.get('précision', 0):.3f}", "Precision", "#2F6F4E"), unsafe_allow_html=True)
+        k4.markdown(kpi_box(f"{g.get('rappel', 0):.3f}", "Recall", "#9E2A3B"), unsafe_allow_html=True)
+
+    figures_liste = [
+        ("02_roc_comparaison.png", "ROC"),
+        ("03_matrices_confusion.png", "Confusion"),
+        ("03_gradcam_correct.png", "Grad-CAM"),
+        ("03_robustesse.png", "Robustness"),
+        ("04_val_results.png", "YOLO"),
+        ("04_parasitemie.png", "Parasitemia"),
+    ]
+    existantes = [(os.path.join(dossier_fig, fn), lbl) for fn, lbl in figures_liste if os.path.exists(os.path.join(dossier_fig, fn))]
+
+    if existantes:
+        cols_p = st.columns(2)
+        for i, (ch, lbl) in enumerate(existantes):
+            cols_p[i % 2].image(ch, caption=lbl, use_container_width=True)
+    else:
+        g1, g2 = st.columns(2)
+        with g1:
+            fig, ax = plt.subplots(figsize=(5.5, 3.5))
+            noms = ["simple_cnn", "ResNet50", "MobileNetV2", "EfficientNet-B0"]
+            vals = [0.9725, 0.9740, 0.9814, 0.9870]
+            bars = ax.barh(noms, vals, color=["#B0927D", "#8B5E3C", "#543720", "#9E2A3B"])
+            ax.set_xlim(0.95, 1.0)
+            ax.set_title("AUC-ROC")
+            ax.bar_label(bars, fmt="%.4f", padding=3, fontsize=8)
+            ax.grid(axis="x", linestyle="--", alpha=0.35)
             plt.tight_layout()
-            st.pyplot(fig_auc)
-            plt.close(fig_auc)
-
-        with col_g2:
-            seuils = ["Seuil 0.50", "Seuil 0.35 (retenu)"]
-            fn_counts = [171, 139]
-            fp_counts = [69, 110]
-
-            x = np.arange(len(seuils))
-            width = 0.34
-
-            fig_err, ax_err = plt.subplots(figsize=(5.5, 3.8))
-            b1 = ax_err.bar(x - width / 2, fn_counts, width, label="Faux Négatifs (FN)", color="#9E2A3B")
-            b2 = ax_err.bar(x + width / 2, fp_counts, width, label="Faux Positifs (FP)", color="#8B5E3C")
-            ax_err.set_xticks(x)
-            ax_err.set_xticklabels(seuils)
-            ax_err.set_ylabel("Nombre de cas")
-            ax_err.set_title("Impact du seuil sur FN et FP")
-            ax_err.bar_label(b1, padding=2, fontsize=8.5)
-            ax_err.bar_label(b2, padding=2, fontsize=8.5)
-            ax_err.legend(frameon=False)
-            ax_err.grid(axis="y", linestyle="--", alpha=0.4)
+            st.pyplot(fig)
+            plt.close(fig)
+        with g2:
+            fig, ax = plt.subplots(figsize=(5.5, 3.5))
+            x = np.arange(2)
+            w = 0.34
+            b1 = ax.bar(x - w / 2, [171, 139], w, label="FN", color="#9E2A3B")
+            b2 = ax.bar(x + w / 2, [69, 110], w, label="FP", color="#8B5E3C")
+            ax.set_xticks(x)
+            ax.set_xticklabels(["0.50", "0.35"])
+            ax.set_title("FN / FP")
+            ax.bar_label(b1, padding=2, fontsize=8)
+            ax.bar_label(b2, padding=2, fontsize=8)
+            ax.legend(frameon=False)
+            ax.grid(axis="y", linestyle="--", alpha=0.35)
             plt.tight_layout()
-            st.pyplot(fig_err)
-            plt.close(fig_err)
+            st.pyplot(fig)
+            plt.close(fig)
 
-        df_comp = pd.DataFrame(
-            {
-                "Modèle": modeles,
-                "AUC-ROC": auc_vals,
-                "Rôle": [
-                    "CNN de base",
-                    "Transfer learning résiduel",
-                    "Architecture légère",
-                    "Meilleur compromis AUC",
-                ],
-            }
-        )
-        st.dataframe(df_comp, use_container_width=True, hide_index=True)
+st.markdown(
+    f'<div class="pt-foot">PaludiTech v{VERSION} • Master 1 Intelligence Artificielle</div>',
+    unsafe_allow_html=True,
+)
