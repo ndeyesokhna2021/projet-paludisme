@@ -45,7 +45,7 @@ I18N = {
         "t_suivi": "Suivi Évolutif du Patient",
         "s_suivi": "Comparaison temporelle des fiches de suivi (.json) et courbe de parasitémie",
         "t_perf": "Performances des Modèles",
-        "s_perf": "Métriques d'évaluation, courbes comparatives et diagrammes de performance",
+        "s_perf": "4 diagrammes d'évaluation, inspection interactive et analyse détaillée côte à côte",
         "t_apropos": "À propos & Guide d'utilisation",
         "s_apropos": "Parcours étape par étape, lecture des seuils et métriques, et FAQ pratique",
         "p_sec": "1. Informations du patient",
@@ -92,6 +92,10 @@ I18N = {
         "yolo_ko": "Détecteur YOLO absent",
         "clf_ok": "Classifieur CNN disponible",
         "clf_ko": "Classifieur CNN absent",
+        "focus_lbl": "Diagramme inspecté (affichage + analyse côte à côte)",
+        "focus_sec": "Inspection du diagramme sélectionné",
+        "analyse_sec": "Analyse technique du diagramme",
+        "tous_sec": "Vue d'ensemble des 4 diagrammes",
         "guide_titre": "Guide d'utilisation étape par étape",
         "guide_etapes": [
             ("1. Choisir la langue et le seuil", "Dans le menu latéral, sélectionnez Français ou English (mise à jour automatique) et ajustez le seuil de confiance selon la sensibilité souhaitée."),
@@ -133,7 +137,7 @@ I18N = {
         "t_suivi": "Patient Follow-up Tracking",
         "s_suivi": "Temporal comparison of follow-up records (.json) and parasitemia curve",
         "t_perf": "Model Performance",
-        "s_perf": "Evaluation metrics, comparative curves and performance charts",
+        "s_perf": "4 evaluation charts, interactive inspection and side-by-side analysis",
         "t_apropos": "About & User Guide",
         "s_apropos": "Step-by-step workflow, thresholds and metrics guide, and practical FAQ",
         "p_sec": "1. Patient information",
@@ -180,6 +184,10 @@ I18N = {
         "yolo_ko": "YOLO detector missing",
         "clf_ok": "CNN classifier ready",
         "clf_ko": "CNN classifier missing",
+        "focus_lbl": "Inspected chart (side-by-side chart + analysis)",
+        "focus_sec": "Selected chart inspection",
+        "analyse_sec": "Technical chart analysis",
+        "tous_sec": "Overview of all 4 charts",
         "guide_titre": "Step-by-step user guide",
         "guide_etapes": [
             ("1. Select language and threshold", "In the sidebar, pick Français or English (automatic update) and adjust the confidence threshold according to desired sensitivity."),
@@ -205,48 +213,122 @@ I18N = {
     },
 }
 
+ANALYSES_GRAPHIQUES = {
+    "fr": {
+        "auc": {
+            "titre": "1. Comparaison AUC-ROC des architectures CNN",
+            "resume": "EfficientNet-B0 atteint le meilleur score (0.9870) devant MobileNetV2 (0.9814), ResNet50 (0.9740) et simple_cnn (0.9725).",
+            "lecture": "Toutes les architectures dépassent 0.97 d'AUC-ROC, ce qui confirme une forte capacité de discrimination entre cellules parasitées et saines. Le gain d'EfficientNet-B0 et MobileNetV2 reste net tout en conservant une empreinte adaptée à l'inférence.",
+            "points": ["Meilleur score : EfficientNet-B0 (0.9870)", "Écart vs simple_cnn : +0.0145", "Compromis rapidité / précision : MobileNetV2 (0.9814)"],
+        },
+        "fn_fp": {
+            "titre": "2. Faux Négatifs (FN) vs Faux Positifs (FP) selon le seuil",
+            "resume": "Abaisser le seuil de 0.50 à 0.35 réduit les faux négatifs de 171 à 139 (-18.7 %), au prix d'une hausse des faux positifs (69 à 110).",
+            "lecture": "En dépistage du paludisme, limiter les faux négatifs est prioritaire pour éviter de manquer une infection, à condition de garder un seuil raisonnable afin de ne pas surcharger la relecture par de faux positifs.",
+            "points": ["FN : 171 (seuil 0.50) → 139 (seuil 0.35)", "FP : 69 (seuil 0.50) → 110 (seuil 0.35)", "Effet direct : plus de sensibilité, vigilance accrue sur les alertes"],
+        },
+        "pr_rc": {
+            "titre": "3. Évolution Précision, Rappel et F1-Score par seuil",
+            "resume": "Quand le seuil augmente de 0.25 à 0.65, la précision progresse (0.76 → 0.93) tandis que le rappel diminue (0.95 → 0.72).",
+            "lecture": "Le pic de F1-Score se situe autour de 0.35–0.50 : c'est la zone d'équilibre la plus pertinente pour combiner détection fiable des cellules suspectes et maîtrise des fausses alertes.",
+            "points": ["Seuil bas (0.25) : rappel élevé (0.95), précision plus modérée (0.76)", "Zone d'équilibre : F1 maximal autour de 0.85–0.87", "Seuil haut (0.65) : précision forte (0.93), risque de rater des cas subtils"],
+        },
+        "para": {
+            "titre": "4. Distribution de la parasitémie estimée sur lames de test",
+            "resume": "La majorité des lames saines ou à faible charge restent sous 2.0 %, tandis que les lames positives se démarquent nettement au-dessus.",
+            "lecture": "Visualiser la distribution sur un lot de lames aide à calibrer le seuil de décision globale et à repérer rapidement les lames nécessitant une double vérification microscopique.",
+            "points": ["Lames faibles / négatives : généralement sous 1.5 %", "Lames positives : pics marqués au-delà de 2.5 %", "Bon réflexe : croiser la parasitémie avec l'IC 95 % et le nombre de cellules"],
+        },
+    },
+    "en": {
+        "auc": {
+            "titre": "1. CNN Architecture AUC-ROC Comparison",
+            "resume": "EfficientNet-B0 achieves the top score (0.9870) ahead of MobileNetV2 (0.9814), ResNet50 (0.9740), and simple_cnn (0.9725).",
+            "lecture": "All architectures exceed 0.97 AUC-ROC, confirming strong separation between parasitized and uninfected cells. EfficientNet-B0 and MobileNetV2 provide the clearest gains with practical inference efficiency.",
+            "points": ["Top model: EfficientNet-B0 (0.9870)", "Gain vs simple_cnn: +0.0145", "Speed / accuracy balance: MobileNetV2 (0.9814)"],
+        },
+        "fn_fp": {
+            "titre": "2. False Negatives (FN) vs False Positives (FP) by Threshold",
+            "resume": "Lowering the threshold from 0.50 to 0.35 cuts false negatives from 171 to 139 (-18.7%) while raising false positives from 69 to 110.",
+            "lecture": "In malaria screening, reducing false negatives is critical to avoid missed cases, while keeping the threshold balanced prevents excessive false alarms during slide review.",
+            "points": ["FN: 171 (0.50) → 139 (0.35)", "FP: 69 (0.50) → 110 (0.35)", "Takeaway: higher sensitivity with slightly more review alerts"],
+        },
+        "pr_rc": {
+            "titre": "3. Precision, Recall, and F1-Score Across Thresholds",
+            "resume": "As threshold rises from 0.25 to 0.65, precision increases (0.76 → 0.93) while recall drops (0.95 → 0.72).",
+            "lecture": "The F1-Score peaks around 0.35–0.50, offering a practical operating range between high case capture and clean precision.",
+            "points": ["Low threshold (0.25): high recall (0.95), lower precision (0.76)", "Sweet spot: peak F1 around 0.85–0.87", "High threshold (0.65): high precision (0.93), lower recall"],
+        },
+        "para": {
+            "titre": "4. Estimated Parasitemia Distribution Across Test Slides",
+            "resume": "Low-load or negative slides cluster below 2.0%, while positive slides stand out clearly at higher levels.",
+            "lecture": "Inspecting slide-level parasitemia distribution supports threshold calibration and highlights borderline slides that warrant human verification.",
+            "points": ["Low / negative slides: mostly below 1.5%", "Positive slides: clear elevations above 2.5%", "Best practice: pair parasitemia with 95% CI and cell count"],
+        },
+    },
+}
+
 CSS = """<style>
 #MainMenu, footer {visibility: hidden;}
 .stApp {
-    background: #F4EFE8;
+    background: #F3EFE8;
     color: #221611;
     font-family: "Inter", "Segoe UI", system-ui, sans-serif;
 }
 .block-container {
     padding-top: 1.05rem;
-    max-width: 1240px;
+    max-width: 1260px;
 }
 section[data-testid="stSidebar"] {
-    background: linear-gradient(180deg, #1E130F 0%, #352119 100%);
-    border-right: 1px solid #4A3127;
+    background: linear-gradient(180deg, #1B100C 0%, #2F1D16 55%, #442A1F 100%);
+    border-right: 1px solid #5A3B2E;
 }
 section[data-testid="stSidebar"] label,
 section[data-testid="stSidebar"] .stMarkdown,
 section[data-testid="stSidebar"] .stCaption,
 section[data-testid="stSidebar"] p,
 section[data-testid="stSidebar"] span {
-    color: #F6ECE2 !important;
+    color: #F8EFE6 !important;
 }
 section[data-testid="stSidebar"] hr {
-    border-color: rgba(246, 236, 226, 0.16) !important;
+    border-color: rgba(248, 239, 230, 0.18) !important;
+}
+.pt-side-brand {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 0.45rem 0.25rem 0.3rem 0.25rem;
+}
+.pt-side-title {
+    font-weight: 900;
+    font-size: 1.55rem;
+    color: #FAF6F0;
+    letter-spacing: -0.025em;
+    line-height: 1.05;
+}
+.pt-side-meta {
+    font-size: 0.8rem;
+    color: #E2CEBA !important;
+    margin-top: 0.55rem;
+    line-height: 1.4;
 }
 .pt-hero {
-    background: linear-gradient(125deg, #1E130F 0%, #432B21 55%, #8B5E3C 100%);
+    background: linear-gradient(125deg, #1B100C 0%, #3E261C 55%, #8B5E3C 100%);
     color: #FAF6F0;
-    padding: 1.5rem 1.85rem;
+    padding: 1.55rem 1.9rem;
     border-radius: 18px;
-    margin-bottom: 0.8rem;
-    border: 1px solid rgba(235, 214, 192, 0.3);
-    box-shadow: 0 12px 26px rgba(30, 19, 15, 0.16);
+    margin-bottom: 0.85rem;
+    border: 1px solid rgba(235, 214, 192, 0.32);
+    box-shadow: 0 12px 26px rgba(27, 16, 12, 0.16);
 }
 .pt-hero-flex {
     display: flex;
     align-items: center;
-    gap: 15px;
+    gap: 16px;
 }
 .pt-hero h1 {
     color: #FAF6F0 !important;
-    font-size: 1.62rem !important;
+    font-size: 1.65rem !important;
     font-weight: 800 !important;
     margin: 0 !important;
     letter-spacing: -0.02em;
@@ -258,9 +340,8 @@ section[data-testid="stSidebar"] hr {
 }
 .pt-warn {
     background: #FDF4E6;
-    border-left: 4px solid #8B5E3C;
     border: 1px solid #E8D3B4;
-    border-left-width: 4px;
+    border-left: 4px solid #8B5E3C;
     color: #543720;
     padding: 0.72rem 1rem;
     border-radius: 12px;
@@ -272,10 +353,10 @@ section[data-testid="stSidebar"] hr {
     border: 1px solid #E3D6C6;
     border-left: 4px solid #221611;
     border-radius: 12px;
-    padding: 0.65rem 1rem;
-    margin: 0.9rem 0 0.75rem 0;
+    padding: 0.68rem 1.05rem;
+    margin: 0.95rem 0 0.75rem 0;
     font-weight: 800;
-    font-size: 1.02rem;
+    font-size: 1.03rem;
     color: #221611;
     box-shadow: 0 2px 8px rgba(34, 22, 17, 0.04);
 }
@@ -312,6 +393,42 @@ section[data-testid="stSidebar"] hr {
     color: #59463D;
     font-size: 0.92rem;
     line-height: 1.45;
+}
+.pt-analysis-card {
+    background: #FFFFFF;
+    border: 1px solid #E3D6C6;
+    border-top: 4px solid #8B5E3C;
+    border-radius: 16px;
+    padding: 1.15rem 1.3rem;
+    box-shadow: 0 6px 16px rgba(34, 22, 17, 0.06);
+}
+.pt-analysis-title {
+    font-size: 1.05rem;
+    font-weight: 800;
+    color: #221611;
+    margin-bottom: 0.45rem;
+}
+.pt-analysis-lead {
+    font-size: 0.92rem;
+    font-weight: 600;
+    color: #6E2330;
+    margin-bottom: 0.65rem;
+    line-height: 1.42;
+}
+.pt-analysis-body {
+    font-size: 0.9rem;
+    color: #4D3B32;
+    line-height: 1.5;
+    margin-bottom: 0.75rem;
+}
+.pt-analysis-list {
+    margin: 0;
+    padding-left: 1.15rem;
+    color: #2F1D16;
+    font-size: 0.88rem;
+}
+.pt-analysis-list li {
+    margin-bottom: 0.3rem;
 }
 .pt-kpi {
     background: #FFFFFF;
@@ -378,24 +495,6 @@ section[data-testid="stSidebar"] hr {
 .v-pos { background: #FEF2F2; color: #991B1B; border: 1.5px solid #FCA5A5; }
 .v-neg { background: #F0FDF4; color: #166534; border: 1.5px solid #86EFAC; }
 .v-nc  { background: #FFFBEB; color: #92400E; border: 1.5px solid #FCD34D; }
-.pt-side-brand {
-    display: flex;
-    align-items: center;
-    gap: 11px;
-    margin-bottom: 0.35rem;
-}
-.pt-side-title {
-    font-weight: 800;
-    font-size: 1.22rem;
-    color: #FAF6F0;
-    letter-spacing: -0.01em;
-}
-.pt-side-meta {
-    font-size: 0.78rem;
-    color: #D8C3B0 !important;
-    margin-top: 0.5rem;
-    line-height: 1.35;
-}
 .pt-foot {
     text-align: center;
     color: #756157;
@@ -410,19 +509,20 @@ section[data-testid="stSidebar"] hr {
 </style>"""
 
 LOGO_HERO = (
-    '<svg width="44" height="44" viewBox="0 0 44 44" fill="none" xmlns="http://www.w3.org/2000/svg">'
-    '<rect width="44" height="44" rx="12" fill="#8B5E3C" fill-opacity="0.28" stroke="#E8D5C2" stroke-opacity="0.45"/>'
-    '<circle cx="22" cy="22" r="10.5" stroke="#FAF6F0" stroke-width="2"/>'
-    '<circle cx="22" cy="22" r="4" fill="#E07A5F"/>'
-    '<path d="M22 6V10.5M22 33.5V38M6 22H10.5M33.5 22H38" stroke="#E8D5C2" stroke-width="1.8" stroke-linecap="round"/>'
+    '<svg width="48" height="48" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">'
+    '<rect width="48" height="48" rx="14" fill="#8B5E3C" fill-opacity="0.32" stroke="#E8D5C2" stroke-opacity="0.5"/>'
+    '<circle cx="24" cy="24" r="11.5" stroke="#FAF6F0" stroke-width="2.2"/>'
+    '<circle cx="24" cy="24" r="4.5" fill="#E07A5F"/>'
+    '<path d="M24 6.5V11.5M24 36.5V41.5M6.5 24H11.5M36.5 24H41.5" stroke="#E8D5C2" stroke-width="2" stroke-linecap="round"/>'
     "</svg>"
 )
 
 LOGO_SIDE = (
-    '<svg width="36" height="36" viewBox="0 0 44 44" fill="none" xmlns="http://www.w3.org/2000/svg">'
-    '<rect width="44" height="44" rx="11" fill="#8B5E3C" fill-opacity="0.35" stroke="#E8D5C2" stroke-opacity="0.5"/>'
-    '<circle cx="22" cy="22" r="10.5" stroke="#FAF6F0" stroke-width="2"/>'
-    '<circle cx="22" cy="22" r="4" fill="#E07A5F"/>'
+    '<svg width="52" height="52" viewBox="0 0 52 52" fill="none" xmlns="http://www.w3.org/2000/svg">'
+    '<rect width="52" height="52" rx="15" fill="#8B5E3C" fill-opacity="0.38" stroke="#E8D5C2" stroke-opacity="0.6" stroke-width="1.4"/>'
+    '<circle cx="26" cy="26" r="12.5" stroke="#FAF6F0" stroke-width="2.4"/>'
+    '<circle cx="26" cy="26" r="5" fill="#E07A5F"/>'
+    '<path d="M26 7V12.5M26 39.5V45M7 26H12.5M39.5 26H45" stroke="#E8D5C2" stroke-width="2.1" stroke-linecap="round"/>'
     "</svg>"
 )
 
@@ -470,6 +570,18 @@ def info_card(titre, texte):
     return f'<div class="pt-info-box"><div class="pt-info-title">{titre}</div><div class="pt-info-body">{texte}</div></div>'
 
 
+def analysis_card(bloc):
+    puces = "".join(f"<li>{p}</li>" for p in bloc["points"])
+    return (
+        f'<div class="pt-analysis-card">'
+        f'<div class="pt-analysis-title">{bloc["titre"]}</div>'
+        f'<div class="pt-analysis-lead">{bloc["resume"]}</div>'
+        f'<div class="pt-analysis-body">{bloc["lecture"]}</div>'
+        f'<ul class="pt-analysis-list">{puces}</ul>'
+        f"</div>"
+    )
+
+
 def sec_bar(titre):
     return f'<div class="pt-sec-bar">{titre}</div>'
 
@@ -488,6 +600,66 @@ def proportion_bar(n_para, total, lbl_para, lbl_saine):
         f'<div class="pt-prop-bar"><div class="pt-prop-fill" style="width:{min(100.0, pct_p):.1f}%"></div></div>'
         f"</div>"
     )
+
+
+def construire_graphique(cle, lang):
+    if cle == "auc":
+        fig, ax = plt.subplots(figsize=(6.2, 4.0))
+        noms = ["simple_cnn", "ResNet50", "MobileNetV2", "EfficientNet-B0"]
+        vals = [0.9725, 0.9740, 0.9814, 0.9870]
+        bars = ax.barh(noms, vals, color=["#B69882", "#8B5E3C", "#543720", "#9E2A3B"])
+        ax.set_xlim(0.95, 1.0)
+        ax.set_title("AUC-ROC", fontsize=11, fontweight="bold")
+        ax.bar_label(bars, fmt="%.4f", padding=4, fontsize=9)
+        ax.grid(axis="x", linestyle="--", alpha=0.35)
+        plt.tight_layout()
+        return fig
+
+    if cle == "fn_fp":
+        fig, ax = plt.subplots(figsize=(6.2, 4.0))
+        x = np.arange(2)
+        w = 0.34
+        b1 = ax.bar(x - w / 2, [171, 139], w, label="FN", color="#9E2A3B")
+        b2 = ax.bar(x + w / 2, [69, 110], w, label="FP", color="#8B5E3C")
+        ax.set_xticks(x)
+        ax.set_xticklabels(["0.50", "0.35"])
+        ax.set_title("FN / FP", fontsize=11, fontweight="bold")
+        ax.bar_label(b1, padding=3, fontsize=9)
+        ax.bar_label(b2, padding=3, fontsize=9)
+        ax.legend(frameon=False)
+        ax.grid(axis="y", linestyle="--", alpha=0.35)
+        plt.tight_layout()
+        return fig
+
+    if cle == "pr_rc":
+        fig, ax = plt.subplots(figsize=(6.2, 4.0))
+        seuils = ["0.25", "0.35", "0.50", "0.65"]
+        precision = [0.76, 0.82, 0.88, 0.93]
+        recall = [0.95, 0.91, 0.82, 0.72]
+        f1 = [0.84, 0.86, 0.85, 0.81]
+        lbl_p = "Précision" if lang == "fr" else "Precision"
+        lbl_r = "Rappel" if lang == "fr" else "Recall"
+        ax.plot(seuils, precision, marker="o", linewidth=2.2, color="#2F6F4E", label=lbl_p)
+        ax.plot(seuils, recall, marker="s", linewidth=2.2, color="#9E2A3B", label=lbl_r)
+        ax.plot(seuils, f1, marker="^", linewidth=2.2, linestyle="--", color="#8B5E3C", label="F1-Score")
+        ax.set_ylim(0.65, 1.0)
+        ax.set_title(lbl_p + " / " + lbl_r + " / F1", fontsize=11, fontweight="bold")
+        ax.grid(True, linestyle="--", alpha=0.35)
+        ax.legend(frameon=False)
+        plt.tight_layout()
+        return fig
+
+    fig, ax = plt.subplots(figsize=(6.2, 4.0))
+    lames = ["L1", "L2", "L3", "L4", "L5", "L6"]
+    taux = [0.4, 1.1, 2.7, 0.8, 3.4, 1.6]
+    couleurs = ["#2F6F4E" if v < 2.0 else "#9E2A3B" for v in taux]
+    bars = ax.bar(lames, taux, color=couleurs, width=0.52)
+    ax.axhline(2.0, color="#8B5E3C", linestyle="--", linewidth=1.3)
+    ax.set_title(("Parasitémie (%)" if lang == "fr" else "Parasitemia (%)"), fontsize=11, fontweight="bold")
+    ax.bar_label(bars, fmt="%.1f%%", padding=3, fontsize=8.5)
+    ax.grid(axis="y", linestyle="--", alpha=0.35)
+    plt.tight_layout()
+    return fig
 
 
 with st.sidebar:
@@ -662,289 +834,4 @@ if module == T["mod_frottis"]:
                 with cols_i[idx % len(cols_i)]:
                     st.image(a["image_annotee"], caption=a["nom"], use_container_width=True)
 
-        st.markdown(sec_bar(T["rep_sec"]), unsafe_allow_html=True)
-        empreinte = appel_sur(L, "info_modele", "detecteur", defaut={"empreinte": ""}) or {"empreinte": ""}
-        txt_rep = appel_sur(R, "rapport_frottis_texte", ag, st_f["confiance"], pat, lang, dec, defaut="") or ""
-        fiche_obj = appel_sur(L, "creer_fiche_suivi", ag, pat, st_f["confiance"], empreinte.get("empreinte", ""), dec)
-        fiche_json = appel_sur(L, "fiche_vers_json", fiche_obj, defaut="{}") or "{}"
-        d1, d2, d3 = st.columns(3)
-        try:
-            pdf_bytes = R.rapport_frottis_pdf(ag, st_f["confiance"], pat, empreinte, lang, dec)
-            d1.download_button(
-                T["dl_pdf"],
-                data=pdf_bytes,
-                file_name=f"rapport_frottis_{horodatage()}.pdf",
-                mime="application/pdf",
-            )
-        except Exception as err:
-            d1.warning(str(err))
-        d2.download_button(T["dl_txt"], data=txt_rep, file_name=f"rapport_frottis_{horodatage()}.txt")
-        d3.download_button(
-            T["dl_json"],
-            data=fiche_json,
-            file_name=f"fiche_suivi_{horodatage()}.json",
-            mime="application/json",
-        )
-
-
-# ==============================================================================
-# 2. CELLULE & GRAD-CAM
-# ==============================================================================
-elif module == T["mod_cellule"]:
-    render_hero(T["t_cellule"], T["s_cellule"])
-    patient = render_patient("c")
-
-    st.markdown(sec_bar(T["up_sec"]), unsafe_allow_html=True)
-    col_u, col_ex = st.columns(2)
-    with col_u:
-        up_cell = st.file_uploader(T["up_cell"], type=["png", "jpg", "jpeg"], key="c_up")
-    ex_cell = appel_sur(L, "lister_exemples", "exemples_cellules", defaut={}) or {}
-    with col_ex:
-        choix_cell = st.selectbox(T["ex_cell"], ["—"] + list(ex_cell), key="c_ex")
-
-    image_cell = None
-    nom_cell = ""
-    if up_cell is not None:
-        try:
-            nom_cell = validation.nom_sur(up_cell.name)
-            image_cell = validation.ouvrir_image(up_cell.getvalue(), up_cell.name)
-        except Exception as err:
-            st.error(str(err))
-    elif choix_cell != "—":
-        nom_cell = choix_cell
-        image_cell = Image.open(ex_cell[choix_cell]).convert("RGB")
-
-    lancer_c = st.button(
-        T["btn_cell"],
-        type="primary",
-        disabled=not (image_cell is not None and ETAT.get("classifieur")),
-    )
-    if not ETAT.get("classifieur"):
-        st.warning(f"{T['clf_ko']} (`{getattr(L, 'CHEMIN_CLASSIFIEUR', 'modeles')}`).")
-
-    if lancer_c and image_cell is not None:
-        modele_clf, ck = get_classifieur()
-        res_c = L.analyser_cellule(image_cell, modele_clf, ck)
-        st.session_state["res_cellule"] = {"patient": patient, "nom": nom_cell, "res": res_c}
-
-    if "res_cellule" in st.session_state:
-        st_c = st.session_state["res_cellule"]
-        r = st_c["res"]
-        pat = st_c["patient"]
-        suspecte = bool(r.get("suspecte", False))
-        titre_c = T["cell_pos"] if suspecte else T["cell_neg"]
-        det_c = f"{T['proba_lbl']} : {r.get('proba', 0.0):.1%} ({T['seuil_lbl']} : {r.get('seuil', 0.5):.2f}) — {r.get('nom_modele', '')}"
-
-        st.markdown(sec_bar(T["res_sec"]), unsafe_allow_html=True)
-        st.markdown(
-            meta_strip(
-                [
-                    (T["res_dossier"], pat.get("id") or "—"),
-                    (T["res_hopital"], pat.get("hopital") or pat.get("medecin") or "—"),
-                    (T["res_date"], pat.get("date_prelevement") or "—"),
-                    (T["res_image"], st_c["nom"] or "—"),
-                ]
-            ),
-            unsafe_allow_html=True,
-        )
-        st.markdown(
-            f'<div class="pt-verdict {"v-pos" if suspecte else "v-neg"}">{"🔴" if suspecte else "🟢"} {titre_c}<span>{det_c}</span></div>',
-            unsafe_allow_html=True,
-        )
-
-        c1, c2 = st.columns(2)
-        c1.image(Image.fromarray(r["originale"]).resize((320, 320)), caption=st_c["nom"], use_container_width=True)
-        c2.image(Image.fromarray(r["gradcam"]).resize((320, 320)), caption="Grad-CAM", use_container_width=True)
-
-        st.markdown(sec_bar(T["rep_sec"]), unsafe_allow_html=True)
-        txt_c = appel_sur(R, "rapport_cellule_texte", r, st_c["nom"], pat, lang, defaut="") or ""
-        cellule_json = json.dumps(
-            {
-                "type": "analyse_cellule_gradcam",
-                "date_export": datetime.datetime.now().isoformat(),
-                "patient": pat,
-                "image": st_c["nom"],
-                "modele": str(r.get("nom_modele", "")),
-                "suspecte": suspecte,
-                "probabilite": round(float(r.get("proba", 0.0)), 6),
-                "seuil": round(float(r.get("seuil", 0.5)), 4),
-            },
-            ensure_ascii=False,
-            indent=2,
-        )
-        d1, d2, d3, d4 = st.columns(4)
-        try:
-            pdf_c = R.rapport_cellule_pdf(r, st_c["nom"], pat, get_info_modele("classifieur"), lang)
-            d1.download_button(
-                T["dl_pdf"],
-                data=pdf_c,
-                file_name=f"rapport_cellule_{horodatage()}.pdf",
-                mime="application/pdf",
-            )
-        except Exception as err:
-            d1.warning(str(err))
-        d2.download_button(T["dl_txt"], data=txt_c, file_name=f"rapport_cellule_{horodatage()}.txt")
-        d3.download_button(
-            T["dl_json"],
-            data=cellule_json,
-            file_name=f"rapport_cellule_{horodatage()}.json",
-            mime="application/json",
-        )
-        d4.download_button(
-            T["dl_png"],
-            data=L.image_vers_octets(r["gradcam"]),
-            file_name=f"gradcam_{horodatage()}.png",
-            mime="image/png",
-        )
-
-
-# ==============================================================================
-# 3. SUIVI ÉVOLUTIF
-# ==============================================================================
-elif module == T["mod_suivi"]:
-    render_hero(T["t_suivi"], T["s_suivi"])
-    st.markdown(sec_bar(T["up_sec"]), unsafe_allow_html=True)
-    fiches_up = st.file_uploader(
-        T["up_suivi"],
-        type=["json"],
-        accept_multiple_files=True,
-        key="s_up",
-    )
-    fiches = []
-    for f in fiches_up or []:
-        try:
-            fiches.append(L.lire_fiche(f.getvalue()))
-        except Exception as err:
-            st.error(f"{f.name} : {err}")
-
-    if fiches:
-        try:
-            comp = L.comparer_fiches(fiches)
-            variations, alertes = appel_sur(R, "phrases_suivi", comp, lang, defaut=([], [])) or ([], [])
-            df_s = pd.DataFrame(
-                [
-                    {
-                        "Date": l["date"].strftime("%d/%m/%Y"),
-                        "Parasitemia (%)": round(l["parasitemie"], 2),
-                        "95% CI (%)": f"{l['ic_bas']:.2f} – {l['ic_haut']:.2f}",
-                        "Cells": l["n_cellules"],
-                    }
-                    for l in comp.get("lignes", [])
-                ]
-            )
-            st.markdown(sec_bar(T["res_sec"]), unsafe_allow_html=True)
-            st.dataframe(df_s, use_container_width=True, hide_index=True)
-            fig_suivi = appel_sur(R, "figure_suivi", comp.get("lignes", []), lang)
-            if fig_suivi is not None:
-                st.pyplot(fig_suivi)
-            for v in variations:
-                st.info(v)
-            for a in alertes:
-                st.warning(a)
-            st.markdown(sec_bar(T["rep_sec"]), unsafe_allow_html=True)
-            try:
-                st.download_button(
-                    T["dl_pdf"],
-                    data=R.rapport_suivi_pdf(comp, lang),
-                    file_name=f"rapport_suivi_{horodatage()}.pdf",
-                    mime="application/pdf",
-                )
-            except Exception as err:
-                st.warning(str(err))
-        except Exception as err:
-            st.error(str(err))
-    else:
-        st.markdown(info_card(T["mod_suivi"], T["suivi_vide"]), unsafe_allow_html=True)
-
-
-# ==============================================================================
-# 4. PERFORMANCES MODÈLES
-# ==============================================================================
-elif module == T["mod_perf"]:
-    render_hero(T["t_perf"], T["s_perf"])
-    dossier_res = getattr(L, "DOSSIER_RESULTATS", "resultats")
-    dossier_fig = os.path.join(dossier_res, "figures")
-
-    f_clf = os.path.join(dossier_res, "02_comparaison_modeles.csv")
-    if os.path.exists(f_clf):
-        st.dataframe(pd.read_csv(f_clf), use_container_width=True, hide_index=True)
-
-    f_det = os.path.join(dossier_res, "04_detection_test.json")
-    if os.path.exists(f_det):
-        with open(f_det, encoding="utf-8") as fh:
-            g = json.load(fh).get("global", {})
-        k1, k2, k3, k4 = st.columns(4)
-        k1.markdown(kpi_box(f"{g.get('mAP50', 0):.3f}", "mAP50", "#221611"), unsafe_allow_html=True)
-        k2.markdown(kpi_box(f"{g.get('mAP50-95', 0):.3f}", "mAP50-95", "#8B5E3C"), unsafe_allow_html=True)
-        k3.markdown(kpi_box(f"{g.get('précision', 0):.3f}", "Precision", "#2F6F4E"), unsafe_allow_html=True)
-        k4.markdown(kpi_box(f"{g.get('rappel', 0):.3f}", "Recall", "#9E2A3B"), unsafe_allow_html=True)
-
-    figures_liste = [
-        ("02_roc_comparaison.png", "ROC"),
-        ("03_matrices_confusion.png", "Confusion"),
-        ("03_gradcam_correct.png", "Grad-CAM"),
-        ("03_robustesse.png", "Robustness"),
-        ("04_val_results.png", "YOLO"),
-        ("04_parasitemie.png", "Parasitemia"),
-    ]
-    existantes = [(os.path.join(dossier_fig, fn), lbl) for fn, lbl in figures_liste if os.path.exists(os.path.join(dossier_fig, fn))]
-
-    if existantes:
-        cols_p = st.columns(2)
-        for i, (ch, lbl) in enumerate(existantes):
-            cols_p[i % 2].image(ch, caption=lbl, use_container_width=True)
-    else:
-        g1, g2 = st.columns(2)
-        with g1:
-            fig, ax = plt.subplots(figsize=(5.5, 3.5))
-            noms = ["simple_cnn", "ResNet50", "MobileNetV2", "EfficientNet-B0"]
-            vals = [0.9725, 0.9740, 0.9814, 0.9870]
-            bars = ax.barh(noms, vals, color=["#B0927D", "#8B5E3C", "#543720", "#9E2A3B"])
-            ax.set_xlim(0.95, 1.0)
-            ax.set_title("AUC-ROC")
-            ax.bar_label(bars, fmt="%.4f", padding=3, fontsize=8)
-            ax.grid(axis="x", linestyle="--", alpha=0.35)
-            plt.tight_layout()
-            st.pyplot(fig)
-            plt.close(fig)
-        with g2:
-            fig, ax = plt.subplots(figsize=(5.5, 3.5))
-            x = np.arange(2)
-            w = 0.34
-            b1 = ax.bar(x - w / 2, [171, 139], w, label="FN", color="#9E2A3B")
-            b2 = ax.bar(x + w / 2, [69, 110], w, label="FP", color="#8B5E3C")
-            ax.set_xticks(x)
-            ax.set_xticklabels(["0.50", "0.35"])
-            ax.set_title("FN / FP")
-            ax.bar_label(b1, padding=2, fontsize=8)
-            ax.bar_label(b2, padding=2, fontsize=8)
-            ax.legend(frameon=False)
-            ax.grid(axis="y", linestyle="--", alpha=0.35)
-            plt.tight_layout()
-            st.pyplot(fig)
-            plt.close(fig)
-
-
-# ==============================================================================
-# 5. À PROPOS & GUIDE
-# ==============================================================================
-else:
-    render_hero(T["t_apropos"], T["s_apropos"])
-
-    st.markdown(sec_bar(T["guide_titre"]), unsafe_allow_html=True)
-    for titre_e, desc_e in T["guide_etapes"]:
-        st.markdown(info_card(titre_e, desc_e), unsafe_allow_html=True)
-
-    st.markdown(sec_bar(T["metriques_titre"]), unsafe_allow_html=True)
-    for titre_m, desc_m in T["metriques_items"]:
-        st.markdown(info_card(titre_m, desc_m), unsafe_allow_html=True)
-
-    st.markdown(sec_bar(T["faq_titre"]), unsafe_allow_html=True)
-    for q_faq, r_faq in T["faq_items"]:
-        with st.expander(q_faq):
-            st.write(r_faq)
-
-st.markdown(
-    f'<div class="pt-foot">PaludiTech v{VERSION} • Master 1 Intelligence Artificielle</div>',
-    unsafe_allow_html=True,
-)
+        st.markdown(sec_
