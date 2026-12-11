@@ -39,19 +39,19 @@ I18N = {
         "author_line": "Auteur : Ndeye Sokhna Kane • Dépôt : projet-paludisme",
         "disclaimer": "<strong>Avertissement :</strong> Outil académique d'aide au dépistage et à l'analyse microscopique. Toute décision clinique doit être validée par un professionnel de santé.",
         "t_frottis": "Diagnostic sur Frottis Sanguins",
-        "s_frottis": "Saisie patient, dépôt des lames, détection automatique et téléchargement du rapport",
+        "s_frottis": "Fiche patient, dépôt des lames, détection automatique et export du rapport",
         "t_cellule": "Analyse Cellulaire & Grad-CAM",
-        "s_cellule": "Saisie patient, analyse d'une cellule isolée, carte d'attention et rapport",
+        "s_cellule": "Fiche patient, analyse d'une cellule isolée, carte d'attention et export",
         "t_suivi": "Suivi Évolutif du Patient",
-        "s_suivi": "Comparaison temporelle des fiches de suivi (.json) et évolution de la parasitémie",
+        "s_suivi": "Comparaison temporelle des fiches de suivi (.json) et courbe de parasitémie",
         "t_perf": "Performances des Modèles",
-        "s_perf": "Métriques d'évaluation, courbes et diagrammes de performance",
+        "s_perf": "Métriques d'évaluation, courbes comparatives et diagrammes de performance",
         "t_apropos": "À propos & Guide d'utilisation",
-        "s_apropos": "Parcours étape par étape, lecture des seuils et métriques, et réponses aux questions fréquentes",
+        "s_apropos": "Parcours étape par étape, lecture des seuils et métriques, et FAQ pratique",
         "p_sec": "1. Informations du patient",
         "p_id": "ID / Code dossier",
         "p_age": "Âge (années)",
-        "p_bio": "Biologiste / Opérateur",
+        "p_hopital": "Hôpital",
         "p_sexe": "Sexe",
         "sexe_opts": ["—", "Féminin", "Masculin", "Autre"],
         "p_date": "Date d'examen",
@@ -60,9 +60,10 @@ I18N = {
         "up_frottis": "Déposer une ou plusieurs images de frottis (PNG, JPG)",
         "ex_frottis": "Ou choisir des exemples de frottis",
         "btn_frottis": "Lancer l'analyse du frottis",
-        "res_sec": "3. Résultats de l'analyse",
+        "res_sec": "3. Résultats du laboratoire",
         "rep_sec": "4. Téléchargement du rapport",
         "res_dossier": "Dossier",
+        "res_hopital": "Hôpital",
         "res_date": "Date",
         "res_seuil": "Seuil",
         "res_lames": "Lames",
@@ -72,6 +73,8 @@ I18N = {
         "kpi_saine": "Saines",
         "kpi_par": "Parasitémie estimée",
         "ic_txt": "Intervalle de confiance à 95 %",
+        "prop_para": "Part parasitées",
+        "prop_saine": "Part saines",
         "dl_pdf": "Télécharger le rapport PDF",
         "dl_txt": "Télécharger le rapport (.txt)",
         "dl_json": "Télécharger le rapport (.json)",
@@ -92,7 +95,7 @@ I18N = {
         "guide_titre": "Guide d'utilisation étape par étape",
         "guide_etapes": [
             ("1. Choisir la langue et le seuil", "Dans le menu latéral, sélectionnez Français ou English (mise à jour automatique) et ajustez le seuil de confiance selon la sensibilité souhaitée."),
-            ("2. Renseigner le dossier patient", "Complétez l'identifiant, l'âge, le sexe, la date d'examen, l'opérateur et les notes cliniques en haut des modules d'analyse."),
+            ("2. Renseigner le dossier patient", "Complétez l'identifiant, l'âge, le sexe, la date d'examen, l'hôpital et les notes cliniques en haut des modules d'analyse."),
             ("3. Importer ou sélectionner une image", "Déposez vos images (.png, .jpg, .jpeg) ou choisissez des exemples disponibles, puis lancez l'analyse."),
             ("4. Exporter le rapport", "Téléchargez directement le rapport complet en PDF, texte (.txt), fiche structurée (.json) ou carte Grad-CAM (.png)."),
             ("5. Suivre l'évolution et vérifier les modèles", "Utilisez Suivi Évolutif avec vos fiches .json pour comparer les examens dans le temps, et Performances Modèles pour consulter les scores."),
@@ -107,7 +110,7 @@ I18N = {
         "faq_titre": "FAQ pratique",
         "faq_items": [
             ("Quels formats d'images sont acceptés ?", "Les formats PNG, JPG et JPEG sont acceptés pour les frottis sanguins et les images de cellules isolées."),
-            ("À quoi sert l'export .json ?", "Il conserve les données structurées de l'analyse (patient, date, résultats, seuil) afin de les réutiliser dans le module Suivi Évolutif ou dans un outil externe."),
+            ("À quoi sert l'export .json ?", "Il conserve les données structurées de l'analyse (patient, hôpital, date, résultats, seuil) afin de les réutiliser dans le module Suivi Évolutif ou dans un outil externe."),
             ("Pourquoi une image peut-elle être signalée comme « non concluante » ou de qualité à vérifier ?", "Si la netteté, la luminosité, le contraste, la résolution ou le nombre de cellules détectées sont insuffisants, le système invite à vérifier l'image ou à demander une validation biologique."),
             ("L'application remplace-t-elle un diagnostic médical ?", "Non. PaludiTech est un outil académique d'aide à l'analyse microscopique ; toute décision clinique doit être confirmée par un professionnel de santé qualifié."),
         ],
@@ -124,19 +127,19 @@ I18N = {
         "author_line": "Author: Ndeye Sokhna Kane • Repo: projet-paludisme",
         "disclaimer": "<strong>Disclaimer:</strong> Academic screening and microscopy analysis assistant. Clinical decisions require validation by a qualified healthcare professional.",
         "t_frottis": "Blood Smear Diagnosis",
-        "s_frottis": "Patient details, smear upload, automated detection and report download",
+        "s_frottis": "Patient record, slide upload, automated detection and report export",
         "t_cellule": "Single-Cell Analysis & Grad-CAM",
-        "s_cellule": "Patient details, single-cell prediction, saliency map and report download",
+        "s_cellule": "Patient record, single-cell prediction, saliency map and report export",
         "t_suivi": "Patient Follow-up Tracking",
-        "s_suivi": "Temporal comparison of follow-up records (.json) and parasitemia trend",
+        "s_suivi": "Temporal comparison of follow-up records (.json) and parasitemia curve",
         "t_perf": "Model Performance",
-        "s_perf": "Evaluation metrics, curves and performance charts",
+        "s_perf": "Evaluation metrics, comparative curves and performance charts",
         "t_apropos": "About & User Guide",
         "s_apropos": "Step-by-step workflow, thresholds and metrics guide, and practical FAQ",
         "p_sec": "1. Patient information",
         "p_id": "Case / Patient ID",
         "p_age": "Age (years)",
-        "p_bio": "Operator / Clinician",
+        "p_hopital": "Hospital",
         "p_sexe": "Sex",
         "sexe_opts": ["—", "Female", "Male", "Other"],
         "p_date": "Exam date",
@@ -145,9 +148,10 @@ I18N = {
         "up_frottis": "Upload one or more blood smear images (PNG, JPG)",
         "ex_frottis": "Or pick sample smears",
         "btn_frottis": "Run smear analysis",
-        "res_sec": "3. Analysis results",
+        "res_sec": "3. Laboratory results",
         "rep_sec": "4. Download report",
         "res_dossier": "Case",
+        "res_hopital": "Hospital",
         "res_date": "Date",
         "res_seuil": "Threshold",
         "res_lames": "Slides",
@@ -157,6 +161,8 @@ I18N = {
         "kpi_saine": "Uninfected",
         "kpi_par": "Estimated parasitemia",
         "ic_txt": "95% confidence interval",
+        "prop_para": "Parasitized share",
+        "prop_saine": "Uninfected share",
         "dl_pdf": "Download PDF report",
         "dl_txt": "Download report (.txt)",
         "dl_json": "Download report (.json)",
@@ -177,7 +183,7 @@ I18N = {
         "guide_titre": "Step-by-step user guide",
         "guide_etapes": [
             ("1. Select language and threshold", "In the sidebar, pick Français or English (automatic update) and adjust the confidence threshold according to desired sensitivity."),
-            ("2. Enter patient information", "Fill in case ID, age, sex, exam date, operator, and clinical notes at the top of the analysis modules."),
+            ("2. Enter patient information", "Fill in case ID, age, sex, exam date, hospital, and clinical notes at the top of the analysis modules."),
             ("3. Upload or choose an image", "Upload slide images (.png, .jpg, .jpeg) or pick available samples, then launch the analysis."),
             ("4. Export the report", "Download the full report as PDF, text (.txt), structured record (.json), or Grad-CAM map (.png)."),
             ("5. Track progression and model metrics", "Use Follow-up Tracking with .json records to compare exams over time, and Model Performance to inspect evaluation metrics."),
@@ -192,7 +198,7 @@ I18N = {
         "faq_titre": "Practical FAQ",
         "faq_items": [
             ("Which image formats are supported?", "PNG, JPG, and JPEG formats are supported for blood smears and single-cell images."),
-            ("What is the .json export for?", "It stores structured analysis records (patient, date, results, threshold) for Follow-up Tracking or external processing."),
+            ("What is the .json export for?", "It stores structured analysis records (patient, hospital, date, results, threshold) for Follow-up Tracking or external processing."),
             ("Why can an image be flagged as inconclusive or needing quality check?", "When sharpness, brightness, contrast, resolution, or detected cell count is low, the app highlights quality checks or clinical review."),
             ("Does this app replace medical diagnosis?", "No. PaludiTech is an academic microscopy screening assistant; all clinical decisions require validation by a qualified healthcare professional."),
         ],
@@ -202,16 +208,16 @@ I18N = {
 CSS = """<style>
 #MainMenu, footer {visibility: hidden;}
 .stApp {
-    background: #F7F5F0;
-    color: #2A1D17;
+    background: #F6F3EE;
+    color: #261914;
     font-family: "Inter", "Segoe UI", system-ui, sans-serif;
 }
 .block-container {
-    padding-top: 1.2rem;
-    max-width: 1220px;
+    padding-top: 1.1rem;
+    max-width: 1240px;
 }
 section[data-testid="stSidebar"] {
-    background: linear-gradient(180deg, #261914 0%, #3A251D 100%);
+    background: linear-gradient(180deg, #221611 0%, #36221A 100%);
     border-right: 1px solid #4A3127;
 }
 section[data-testid="stSidebar"] label,
@@ -219,19 +225,19 @@ section[data-testid="stSidebar"] .stMarkdown,
 section[data-testid="stSidebar"] .stCaption,
 section[data-testid="stSidebar"] p,
 section[data-testid="stSidebar"] span {
-    color: #F5ECE3 !important;
+    color: #F6ECE2 !important;
 }
 section[data-testid="stSidebar"] hr {
-    border-color: rgba(245, 236, 227, 0.16) !important;
+    border-color: rgba(246, 236, 226, 0.16) !important;
 }
 .pt-hero {
-    background: linear-gradient(125deg, #261914 0%, #4A3327 58%, #8B5E3C 100%);
+    background: linear-gradient(120deg, #221611 0%, #462F24 55%, #8B5E3C 100%);
     color: #FAF6F0;
-    padding: 1.55rem 1.85rem;
-    border-radius: 16px;
+    padding: 1.5rem 1.85rem;
+    border-radius: 18px;
     margin-bottom: 0.85rem;
     border: 1px solid rgba(235, 214, 192, 0.28);
-    box-shadow: 0 10px 24px rgba(42, 29, 23, 0.14);
+    box-shadow: 0 12px 26px rgba(34, 22, 17, 0.16);
 }
 .pt-hero-flex {
     display: flex;
@@ -240,27 +246,34 @@ section[data-testid="stSidebar"] hr {
 }
 .pt-hero h1 {
     color: #FAF6F0 !important;
-    font-size: 1.6rem !important;
+    font-size: 1.62rem !important;
     font-weight: 800 !important;
     margin: 0 !important;
     letter-spacing: -0.02em;
 }
 .pt-hero p {
-    color: #E8D5C2;
+    color: #EAD8C5;
     margin: 0.25rem 0 0 0;
     font-size: 0.94rem;
 }
 .pt-warn {
-    background: #FDF5E8;
-    border-left: 4px solid #8B5E3C;
-    border-top: 1px solid #EEDCC0;
-    border-right: 1px solid #EEDCC0;
-    border-bottom: 1px solid #EEDCC0;
+    background: #FDF4E6;
+    border-left: 4px solid #9A5B34;
+    border: 1px solid #EBD6B7;
+    border-left-width: 4px;
     color: #543720;
     padding: 0.72rem 1rem;
-    border-radius: 10px;
+    border-radius: 12px;
     font-size: 0.86rem;
-    margin-bottom: 1.15rem;
+    margin-bottom: 1.1rem;
+}
+.pt-panel {
+    background: #FFFFFF;
+    border: 1px solid #E5D9CA;
+    border-radius: 16px;
+    padding: 1.15rem 1.35rem;
+    margin-bottom: 1.1rem;
+    box-shadow: 0 4px 14px rgba(34, 22, 17, 0.05);
 }
 .pt-meta-strip {
     display: flex;
@@ -269,65 +282,94 @@ section[data-testid="stSidebar"] hr {
     margin-bottom: 0.9rem;
 }
 .pt-pill {
-    background: #FFFFFF;
-    border: 1px solid #E2D5C5;
-    color: #3A251D;
-    padding: 0.32rem 0.7rem;
+    background: #FAF6F0;
+    border: 1px solid #DFD0BE;
+    color: #36221A;
+    padding: 0.34rem 0.75rem;
     border-radius: 999px;
     font-size: 0.8rem;
     font-weight: 600;
 }
 .pt-info-box {
     background: #FFFFFF;
-    border: 1px solid #E6DCD0;
+    border: 1px solid #E5D9CA;
     border-left: 4px solid #8B5E3C;
-    border-radius: 12px;
+    border-radius: 14px;
     padding: 0.95rem 1.15rem;
     margin-bottom: 0.75rem;
+    box-shadow: 0 3px 10px rgba(34, 22, 17, 0.04);
 }
 .pt-info-title {
     font-weight: 700;
-    color: #2A1D17;
+    color: #221611;
     margin-bottom: 0.25rem;
 }
 .pt-info-body {
-    color: #5A483F;
+    color: #59463D;
     font-size: 0.92rem;
     line-height: 1.45;
 }
 .pt-kpi {
     background: #FFFFFF;
-    border: 1px solid #E6DCD0;
+    border: 1px solid #E5D9CA;
     border-top: 4px solid var(--c, #8B5E3C);
-    border-radius: 12px;
-    padding: 0.95rem 0.75rem;
+    border-radius: 14px;
+    padding: 1rem 0.8rem;
     text-align: center;
+    box-shadow: 0 4px 12px rgba(34, 22, 17, 0.04);
 }
 .pt-kpi-v {
-    font-size: 1.7rem;
+    font-size: 1.72rem;
     font-weight: 800;
     color: var(--c, #9E2A3B);
     line-height: 1.15;
 }
 .pt-kpi-l {
-    font-size: 0.75rem;
+    font-size: 0.74rem;
     font-weight: 700;
     text-transform: uppercase;
     letter-spacing: 0.06em;
     color: #6B584E;
     margin-top: 0.25rem;
 }
+.pt-prop-wrap {
+    background: #FFFFFF;
+    border: 1px solid #E5D9CA;
+    border-radius: 14px;
+    padding: 0.85rem 1.05rem;
+    margin: 0.75rem 0 1rem 0;
+}
+.pt-prop-head {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.82rem;
+    font-weight: 700;
+    color: #36221A;
+    margin-bottom: 0.4rem;
+}
+.pt-prop-bar {
+    height: 10px;
+    width: 100%;
+    background: #E4EFE8;
+    border-radius: 999px;
+    overflow: hidden;
+}
+.pt-prop-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #B83346 0%, #9E2A3B 100%);
+    border-radius: 999px;
+}
 .pt-verdict {
-    padding: 0.95rem 1.2rem;
-    border-radius: 12px;
+    padding: 1rem 1.25rem;
+    border-radius: 14px;
     font-weight: 700;
     margin-bottom: 1rem;
 }
 .pt-verdict span {
     display: block;
     font-weight: 400;
-    font-size: 0.88rem;
-    margin-top: 0.22rem;
+    font-size: 0.89rem;
+    margin-top: 0.24rem;
 }
 .v-pos { background: #FEF2F2; color: #991B1B; border: 1.5px solid #FCA5A5; }
 .v-neg { background: #F0FDF4; color: #166534; border: 1.5px solid #86EFAC; }
@@ -340,7 +382,7 @@ section[data-testid="stSidebar"] hr {
 }
 .pt-side-title {
     font-weight: 800;
-    font-size: 1.2rem;
+    font-size: 1.22rem;
     color: #FAF6F0;
     letter-spacing: -0.01em;
 }
@@ -418,6 +460,17 @@ def meta_strip(items):
     return f'<div class="pt-meta-strip">{pills}</div>'
 
 
+def proportion_bar(n_para, total, lbl_para, lbl_saine):
+    pct_p = (100.0 * n_para / total) if total > 0 else 0.0
+    pct_s = max(0.0, 100.0 - pct_p)
+    return (
+        f'<div class="pt-prop-wrap">'
+        f'<div class="pt-prop-head"><span>{lbl_para} : {pct_p:.1f} %</span><span>{lbl_saine} : {pct_s:.1f} %</span></div>'
+        f'<div class="pt-prop-bar"><div class="pt-prop-fill" style="width:{min(100.0, pct_p):.1f}%"></div></div>'
+        f"</div>"
+    )
+
+
 with st.sidebar:
     st.markdown(
         f'<div class="pt-side-brand">{LOGO_SIDE}<div class="pt-side-title">PaludiTech</div></div>',
@@ -471,7 +524,7 @@ def render_patient(prefix):
             key=f"{prefix}_date",
         )
     with c3:
-        bio = st.text_input(T["p_bio"], value="Dr / Labo", key=f"{prefix}_bio")
+        hopital = st.text_input(T["p_hopital"], value="Hôpital", key=f"{prefix}_hopital")
         notes = st.text_input(T["p_notes"], key=f"{prefix}_notes")
     st.markdown("---")
     return {
@@ -480,7 +533,8 @@ def render_patient(prefix):
         "age": age,
         "sexe": sexe,
         "date_prelevement": date_ex,
-        "medecin": bio,
+        "medecin": hopital,
+        "hopital": hopital,
         "notes": notes,
     }
 
@@ -554,6 +608,7 @@ if module == T["mod_frottis"]:
             meta_strip(
                 [
                     (T["res_dossier"], pat.get("id") or "—"),
+                    (T["res_hopital"], pat.get("hopital") or pat.get("medecin") or "—"),
                     (T["res_date"], pat.get("date_prelevement") or "—"),
                     (T["res_seuil"], f"{st_f['confiance']:.2f}"),
                     (T["res_lames"], str(len(ag["images"]))),
@@ -567,15 +622,20 @@ if module == T["mod_frottis"]:
         )
 
         k1, k2, k3, k4 = st.columns(4)
-        k1.markdown(kpi_box(ag["total"], T["kpi_tot"], "#2A1D17"), unsafe_allow_html=True)
+        k1.markdown(kpi_box(ag["total"], T["kpi_tot"], "#221611"), unsafe_allow_html=True)
         k2.markdown(kpi_box(ag["n_parasitees"], T["kpi_para"], "#9E2A3B"), unsafe_allow_html=True)
         k3.markdown(kpi_box(ag["n_saines"], T["kpi_saine"], "#2F6F4E"), unsafe_allow_html=True)
         k4.markdown(kpi_box(f"{ag['parasitemie']:.2f} %", T["kpi_par"], "#8B5E3C"), unsafe_allow_html=True)
         st.caption(f"{T['ic_txt']} : {ag['ic_bas']:.2f} % – {ag['ic_haut']:.2f} %")
+        st.markdown(
+            proportion_bar(ag["n_parasitees"], ag["total"], T["prop_para"], T["prop_saine"]),
+            unsafe_allow_html=True,
+        )
 
         cols_i = st.columns(min(3, max(1, len(ag["images"]))))
         for idx, a in enumerate(ag["images"]):
-            cols_i[idx % len(cols_i)].image(a["image_annotee"], caption=a["nom"], use_container_width=True)
+            with cols_i[idx % len(cols_i)]:
+                st.image(a["image_annotee"], caption=a["nom"], use_container_width=True)
 
         st.markdown(f"### {T['rep_sec']}")
         empreinte = get_info_modele("detecteur")
@@ -617,239 +677,4 @@ elif module == T["mod_cellule"]:
         choix_cell = st.selectbox(T["ex_cell"], ["—"] + list(ex_cell), key="c_ex")
 
     image_cell = None
-    nom_cell = ""
-    if up_cell is not None:
-        try:
-            nom_cell = validation.nom_sur(up_cell.name)
-            image_cell = validation.ouvrir_image(up_cell.getvalue(), up_cell.name)
-        except validation.ErreurValidation as err:
-            st.error(str(err))
-    elif choix_cell != "—":
-        nom_cell = choix_cell
-        image_cell = Image.open(ex_cell[choix_cell]).convert("RGB")
-
-    lancer_c = st.button(
-        T["btn_cell"],
-        type="primary",
-        disabled=not (image_cell is not None and ETAT["classifieur"]),
-    )
-    if not ETAT["classifieur"]:
-        st.warning(f"{T['clf_ko']} (`{L.CHEMIN_CLASSIFIEUR}`).")
-
-    if lancer_c and image_cell is not None:
-        modele_clf, ck = get_classifieur()
-        res_c = L.analyser_cellule(image_cell, modele_clf, ck)
-        st.session_state["res_cellule"] = {"patient": patient, "nom": nom_cell, "res": res_c}
-
-    if "res_cellule" in st.session_state:
-        st_c = st.session_state["res_cellule"]
-        r = st_c["res"]
-        pat = st_c["patient"]
-        suspecte = bool(r["suspecte"])
-        titre_c = T["cell_pos"] if suspecte else T["cell_neg"]
-        det_c = f"{T['proba_lbl']} : {r['proba']:.1%} ({T['seuil_lbl']} : {r['seuil']:.2f}) — {r['nom_modele']}"
-
-        st.markdown(f"### {T['res_sec']}")
-        st.markdown(
-            meta_strip(
-                [
-                    (T["res_dossier"], pat.get("id") or "—"),
-                    (T["res_date"], pat.get("date_prelevement") or "—"),
-                    (T["res_image"], st_c["nom"] or "—"),
-                ]
-            ),
-            unsafe_allow_html=True,
-        )
-        st.markdown(
-            f'<div class="pt-verdict {"v-pos" if suspecte else "v-neg"}">{"🔴" if suspecte else "🟢"} {titre_c}<span>{det_c}</span></div>',
-            unsafe_allow_html=True,
-        )
-
-        c1, c2 = st.columns(2)
-        c1.image(Image.fromarray(r["originale"]).resize((320, 320)), caption=st_c["nom"], use_container_width=True)
-        c2.image(Image.fromarray(r["gradcam"]).resize((320, 320)), caption="Grad-CAM", use_container_width=True)
-
-        st.markdown(f"### {T['rep_sec']}")
-        txt_c = R.rapport_cellule_texte(r, st_c["nom"], pat, lang)
-        cellule_json = json.dumps(
-            {
-                "type": "analyse_cellule_gradcam",
-                "date_export": datetime.datetime.now().isoformat(),
-                "patient": pat,
-                "image": st_c["nom"],
-                "modele": str(r.get("nom_modele", "")),
-                "suspecte": suspecte,
-                "probabilite": round(float(r.get("proba", 0.0)), 6),
-                "seuil": round(float(r.get("seuil", 0.5)), 4),
-            },
-            ensure_ascii=False,
-            indent=2,
-        )
-        d1, d2, d3, d4 = st.columns(4)
-        try:
-            pdf_c = R.rapport_cellule_pdf(r, st_c["nom"], pat, get_info_modele("classifieur"), lang)
-            d1.download_button(
-                T["dl_pdf"],
-                data=pdf_c,
-                file_name=f"rapport_cellule_{horodatage()}.pdf",
-                mime="application/pdf",
-            )
-        except Exception as err:
-            d1.warning(str(err))
-        d2.download_button(T["dl_txt"], data=txt_c, file_name=f"rapport_cellule_{horodatage()}.txt")
-        d3.download_button(
-            T["dl_json"],
-            data=cellule_json,
-            file_name=f"rapport_cellule_{horodatage()}.json",
-            mime="application/json",
-        )
-        d4.download_button(
-            T["dl_png"],
-            data=L.image_vers_octets(r["gradcam"]),
-            file_name=f"gradcam_{horodatage()}.png",
-            mime="image/png",
-        )
-
-
-# ==============================================================================
-# 3. SUIVI ÉVOLUTIF
-# ==============================================================================
-elif module == T["mod_suivi"]:
-    render_hero(T["t_suivi"], T["s_suivi"])
-    fiches_up = st.file_uploader(
-        T["up_suivi"],
-        type=["json"],
-        accept_multiple_files=True,
-        key="s_up",
-    )
-    fiches = []
-    for f in fiches_up or []:
-        try:
-            fiches.append(L.lire_fiche(f.getvalue()))
-        except ValueError as err:
-            st.error(f"{f.name} : {err}")
-
-    if fiches:
-        comp = L.comparer_fiches(fiches)
-        variations, alertes = R.phrases_suivi(comp, lang)
-        df_s = pd.DataFrame(
-            [
-                {
-                    "Date": l["date"].strftime("%d/%m/%Y"),
-                    "Parasitemia (%)": round(l["parasitemie"], 2),
-                    "95% CI (%)": f"{l['ic_bas']:.2f} – {l['ic_haut']:.2f}",
-                    "Cells": l["n_cellules"],
-                }
-                for l in comp["lignes"]
-            ]
-        )
-        st.dataframe(df_s, use_container_width=True, hide_index=True)
-        st.pyplot(R.figure_suivi(comp["lignes"], lang))
-        for v in variations:
-            st.info(v)
-        for a in alertes:
-            st.warning(a)
-        try:
-            st.download_button(
-                T["dl_pdf"],
-                data=R.rapport_suivi_pdf(comp, lang),
-                file_name=f"rapport_suivi_{horodatage()}.pdf",
-                mime="application/pdf",
-            )
-        except Exception as err:
-            st.warning(str(err))
-    else:
-        st.info(T["suivi_vide"])
-
-
-# ==============================================================================
-# 4. PERFORMANCES MODÈLES
-# ==============================================================================
-elif module == T["mod_perf"]:
-    render_hero(T["t_perf"], T["s_perf"])
-    dossier_res = L.DOSSIER_RESULTATS
-    dossier_fig = os.path.join(dossier_res, "figures")
-
-    f_clf = os.path.join(dossier_res, "02_comparaison_modeles.csv")
-    if os.path.exists(f_clf):
-        st.dataframe(pd.read_csv(f_clf), use_container_width=True, hide_index=True)
-
-    f_det = os.path.join(dossier_res, "04_detection_test.json")
-    if os.path.exists(f_det):
-        with open(f_det, encoding="utf-8") as fh:
-            g = json.load(fh).get("global", {})
-        k1, k2, k3, k4 = st.columns(4)
-        k1.markdown(kpi_box(f"{g.get('mAP50', 0):.3f}", "mAP50", "#2A1D17"), unsafe_allow_html=True)
-        k2.markdown(kpi_box(f"{g.get('mAP50-95', 0):.3f}", "mAP50-95", "#8B5E3C"), unsafe_allow_html=True)
-        k3.markdown(kpi_box(f"{g.get('précision', 0):.3f}", "Precision", "#2F6F4E"), unsafe_allow_html=True)
-        k4.markdown(kpi_box(f"{g.get('rappel', 0):.3f}", "Recall", "#9E2A3B"), unsafe_allow_html=True)
-
-    figures_liste = [
-        ("02_roc_comparaison.png", "ROC"),
-        ("03_matrices_confusion.png", "Confusion"),
-        ("03_gradcam_correct.png", "Grad-CAM"),
-        ("03_robustesse.png", "Robustness"),
-        ("04_val_results.png", "YOLO"),
-        ("04_parasitemie.png", "Parasitemia"),
-    ]
-    existantes = [(os.path.join(dossier_fig, fn), lbl) for fn, lbl in figures_liste if os.path.exists(os.path.join(dossier_fig, fn))]
-
-    if existantes:
-        cols_p = st.columns(2)
-        for i, (ch, lbl) in enumerate(existantes):
-            cols_p[i % 2].image(ch, caption=lbl, use_container_width=True)
-    else:
-        g1, g2 = st.columns(2)
-        with g1:
-            fig, ax = plt.subplots(figsize=(5.5, 3.5))
-            noms = ["simple_cnn", "ResNet50", "MobileNetV2", "EfficientNet-B0"]
-            vals = [0.9725, 0.9740, 0.9814, 0.9870]
-            bars = ax.barh(noms, vals, color=["#B0927D", "#8B5E3C", "#543720", "#9E2A3B"])
-            ax.set_xlim(0.95, 1.0)
-            ax.set_title("AUC-ROC")
-            ax.bar_label(bars, fmt="%.4f", padding=3, fontsize=8)
-            ax.grid(axis="x", linestyle="--", alpha=0.35)
-            plt.tight_layout()
-            st.pyplot(fig)
-            plt.close(fig)
-        with g2:
-            fig, ax = plt.subplots(figsize=(5.5, 3.5))
-            x = np.arange(2)
-            w = 0.34
-            b1 = ax.bar(x - w / 2, [171, 139], w, label="FN", color="#9E2A3B")
-            b2 = ax.bar(x + w / 2, [69, 110], w, label="FP", color="#8B5E3C")
-            ax.set_xticks(x)
-            ax.set_xticklabels(["0.50", "0.35"])
-            ax.set_title("FN / FP")
-            ax.bar_label(b1, padding=2, fontsize=8)
-            ax.bar_label(b2, padding=2, fontsize=8)
-            ax.legend(frameon=False)
-            ax.grid(axis="y", linestyle="--", alpha=0.35)
-            plt.tight_layout()
-            st.pyplot(fig)
-            plt.close(fig)
-
-
-# ==============================================================================
-# 5. À PROPOS & GUIDE
-# ==============================================================================
-else:
-    render_hero(T["t_apropos"], T["s_apropos"])
-
-    st.markdown(f"### {T['guide_titre']}")
-    for titre_e, desc_e in T["guide_etapes"]:
-        st.markdown(info_card(titre_e, desc_e), unsafe_allow_html=True)
-
-    st.markdown(f"### {T['metriques_titre']}")
-    for titre_m, desc_m in T["metriques_items"]:
-        st.markdown(info_card(titre_m, desc_m), unsafe_allow_html=True)
-
-    st.markdown(f"### {T['faq_titre']}")
-    for q_faq, r_faq in T["faq_items"]:
-        with st.expander(q_faq):
-            st.write(r_faq)
-
-st.markdown(
-    f'<div class="pt-foot">PaludiTech v{VERSION} • Master 1 Intelligence Artificielle</div>',
-    unsafe_allow_html=True,
-)
+    nom
