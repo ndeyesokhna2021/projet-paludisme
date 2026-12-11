@@ -28,7 +28,6 @@ st.set_page_config(
 
 I18N = {
     "fr": {
-        "tagline": "IA & Vision par Ordinateur • M1 IA",
         "lang_label": "Langue / Language",
         "seuil_label": "Seuil de confiance",
         "modules_label": "Modules",
@@ -36,6 +35,7 @@ I18N = {
         "mod_cellule": "Cellule & Grad-CAM",
         "mod_suivi": "Suivi Évolutif",
         "mod_perf": "Performances Modèles",
+        "mod_apropos": "À propos",
         "author_line": "Auteur : Ndeye Sokhna Kane • Dépôt : projet-paludisme",
         "disclaimer": "<strong>Avertissement :</strong> Outil académique d'aide au dépistage et à l'analyse microscopique. Toute décision clinique doit être validée par un professionnel de santé.",
         "t_frottis": "Diagnostic sur Frottis Sanguins",
@@ -46,6 +46,8 @@ I18N = {
         "s_suivi": "Comparaison temporelle des fiches de suivi (.json) et évolution de la parasitémie",
         "t_perf": "Performances des Modèles",
         "s_perf": "Métriques d'évaluation, courbes et diagrammes de performance",
+        "t_apropos": "À propos & Guide d'utilisation",
+        "s_apropos": "Parcours étape par étape, lecture des seuils et métriques, et réponses aux questions fréquentes",
         "p_sec": "1. Informations du patient",
         "p_id": "ID / Code dossier",
         "p_age": "Âge (années)",
@@ -60,6 +62,11 @@ I18N = {
         "btn_frottis": "Lancer l'analyse du frottis",
         "res_sec": "3. Résultats de l'analyse",
         "rep_sec": "4. Téléchargement du rapport",
+        "res_dossier": "Dossier",
+        "res_date": "Date",
+        "res_seuil": "Seuil",
+        "res_lames": "Lames",
+        "res_image": "Image",
         "kpi_tot": "Cellules détectées",
         "kpi_para": "Parasitées",
         "kpi_saine": "Saines",
@@ -82,16 +89,38 @@ I18N = {
         "yolo_ko": "Détecteur YOLO absent",
         "clf_ok": "Classifieur CNN disponible",
         "clf_ko": "Classifieur CNN absent",
+        "guide_titre": "Guide d'utilisation étape par étape",
+        "guide_etapes": [
+            ("1. Choisir la langue et le seuil", "Dans le menu latéral, sélectionnez Français ou English (mise à jour automatique) et ajustez le seuil de confiance selon la sensibilité souhaitée."),
+            ("2. Renseigner le dossier patient", "Complétez l'identifiant, l'âge, le sexe, la date d'examen, l'opérateur et les notes cliniques en haut des modules d'analyse."),
+            ("3. Importer ou sélectionner une image", "Déposez vos images (.png, .jpg, .jpeg) ou choisissez des exemples disponibles, puis lancez l'analyse."),
+            ("4. Exporter le rapport", "Téléchargez directement le rapport complet en PDF, texte (.txt), fiche structurée (.json) ou carte Grad-CAM (.png)."),
+            ("5. Suivre l'évolution et vérifier les modèles", "Utilisez Suivi Évolutif avec vos fiches .json pour comparer les examens dans le temps, et Performances Modèles pour consulter les scores."),
+        ],
+        "metriques_titre": "Comprendre les métriques et les seuils",
+        "metriques_items": [
+            ("Seuil de confiance", "Contrôle le niveau de certitude exigé pour retenir une détection ou une prédiction. Un seuil plus bas augmente la sensibilité (moins de faux négatifs) mais peut augmenter les faux positifs ; un seuil plus élevé est plus strict."),
+            ("Parasitémie estimée & IC 95 %", "Proportion de cellules parasitées par rapport au total des cellules détectées sur les lames analysées, accompagnée d'un intervalle de confiance à 95 % reflétant la variabilité d'échantillonnage."),
+            ("Carte Grad-CAM", "Visualisation mettant en évidence les zones de la cellule qui ont le plus contribué à la décision du classifieur CNN."),
+            ("Métriques modèles (mAP, Précision, Rappel, AUC-ROC)", "Évaluent la fiabilité de la localisation des cellules (mAP50, mAP50-95) et de la classification (Précision, Rappel, AUC-ROC) sur les jeux d'évaluation."),
+        ],
+        "faq_titre": "FAQ pratique",
+        "faq_items": [
+            ("Quels formats d'images sont acceptés ?", "Les formats PNG, JPG et JPEG sont acceptés pour les frottis sanguins et les images de cellules isolées."),
+            ("À quoi sert l'export .json ?", "Il conserve les données structurées de l'analyse (patient, date, résultats, seuil) afin de les réutiliser dans le module Suivi Évolutif ou dans un outil externe."),
+            ("Pourquoi une image peut-elle être signalée comme « non concluante » ou de qualité à vérifier ?", "Si la netteté, la luminosité, le contraste, la résolution ou le nombre de cellules détectées sont insuffisants, le système invite à vérifier l'image ou à demander une validation biologique."),
+            ("L'application remplace-t-elle un diagnostic médical ?", "Non. PaludiTech est un outil académique d'aide à l'analyse microscopique ; toute décision clinique doit être confirmée par un professionnel de santé qualifié."),
+        ],
     },
     "en": {
-        "tagline": "AI & Computer Vision • M1 AI",
-        "lang_label": "Language / Langue",
+        "lang_label": "Langue / Language",
         "seuil_label": "Confidence threshold",
         "modules_label": "Modules",
         "mod_frottis": "Blood Smear Diagnosis",
         "mod_cellule": "Cell & Grad-CAM",
         "mod_suivi": "Follow-up Tracking",
         "mod_perf": "Model Performance",
+        "mod_apropos": "About",
         "author_line": "Author: Ndeye Sokhna Kane • Repo: projet-paludisme",
         "disclaimer": "<strong>Disclaimer:</strong> Academic screening and microscopy analysis assistant. Clinical decisions require validation by a qualified healthcare professional.",
         "t_frottis": "Blood Smear Diagnosis",
@@ -102,6 +131,8 @@ I18N = {
         "s_suivi": "Temporal comparison of follow-up records (.json) and parasitemia trend",
         "t_perf": "Model Performance",
         "s_perf": "Evaluation metrics, curves and performance charts",
+        "t_apropos": "About & User Guide",
+        "s_apropos": "Step-by-step workflow, thresholds and metrics guide, and practical FAQ",
         "p_sec": "1. Patient information",
         "p_id": "Case / Patient ID",
         "p_age": "Age (years)",
@@ -116,6 +147,11 @@ I18N = {
         "btn_frottis": "Run smear analysis",
         "res_sec": "3. Analysis results",
         "rep_sec": "4. Download report",
+        "res_dossier": "Case",
+        "res_date": "Date",
+        "res_seuil": "Threshold",
+        "res_lames": "Slides",
+        "res_image": "Image",
         "kpi_tot": "Detected cells",
         "kpi_para": "Parasitized",
         "kpi_saine": "Uninfected",
@@ -138,6 +174,28 @@ I18N = {
         "yolo_ko": "YOLO detector missing",
         "clf_ok": "CNN classifier ready",
         "clf_ko": "CNN classifier missing",
+        "guide_titre": "Step-by-step user guide",
+        "guide_etapes": [
+            ("1. Select language and threshold", "In the sidebar, pick Français or English (automatic update) and adjust the confidence threshold according to desired sensitivity."),
+            ("2. Enter patient information", "Fill in case ID, age, sex, exam date, operator, and clinical notes at the top of the analysis modules."),
+            ("3. Upload or choose an image", "Upload slide images (.png, .jpg, .jpeg) or pick available samples, then launch the analysis."),
+            ("4. Export the report", "Download the full report as PDF, text (.txt), structured record (.json), or Grad-CAM map (.png)."),
+            ("5. Track progression and model metrics", "Use Follow-up Tracking with .json records to compare exams over time, and Model Performance to inspect evaluation metrics."),
+        ],
+        "metriques_titre": "Understanding metrics and thresholds",
+        "metriques_items": [
+            ("Confidence threshold", "Sets the minimum confidence required to retain a detection or prediction. Lowering it increases sensitivity (fewer false negatives) but may raise false positives; raising it is stricter."),
+            ("Estimated parasitemia & 95% CI", "Share of parasitized cells out of total detected cells across analyzed slides, paired with a 95% confidence interval reflecting sampling uncertainty."),
+            ("Grad-CAM map", "Visualizes the cell regions that contributed most strongly to the CNN classifier's prediction."),
+            ("Model metrics (mAP, Precision, Recall, AUC-ROC)", "Measure cell localization accuracy (mAP50, mAP50-95) and classification performance (Precision, Recall, AUC-ROC) on evaluation sets."),
+        ],
+        "faq_titre": "Practical FAQ",
+        "faq_items": [
+            ("Which image formats are supported?", "PNG, JPG, and JPEG formats are supported for blood smears and single-cell images."),
+            ("What is the .json export for?", "It stores structured analysis records (patient, date, results, threshold) for Follow-up Tracking or external processing."),
+            ("Why can an image be flagged as inconclusive or needing quality check?", "When sharpness, brightness, contrast, resolution, or detected cell count is low, the app highlights quality checks or clinical review."),
+            ("Does this app replace medical diagnosis?", "No. PaludiTech is an academic microscopy screening assistant; all clinical decisions require validation by a qualified healthcare professional."),
+        ],
     },
 }
 
@@ -153,11 +211,21 @@ CSS = """<style>
     max-width: 1220px;
 }
 section[data-testid="stSidebar"] {
-    background: linear-gradient(180deg, #EFE6DA 0%, #F8F5F0 100%);
-    border-right: 1px solid #E2D5C5;
+    background: linear-gradient(180deg, #261914 0%, #3A251D 100%);
+    border-right: 1px solid #4A3127;
+}
+section[data-testid="stSidebar"] label,
+section[data-testid="stSidebar"] .stMarkdown,
+section[data-testid="stSidebar"] .stCaption,
+section[data-testid="stSidebar"] p,
+section[data-testid="stSidebar"] span {
+    color: #F5ECE3 !important;
+}
+section[data-testid="stSidebar"] hr {
+    border-color: rgba(245, 236, 227, 0.16) !important;
 }
 .pt-hero {
-    background: linear-gradient(125deg, #2A1D17 0%, #4A3327 58%, #7A5236 100%);
+    background: linear-gradient(125deg, #261914 0%, #4A3327 58%, #8B5E3C 100%);
     color: #FAF6F0;
     padding: 1.55rem 1.85rem;
     border-radius: 16px;
@@ -193,6 +261,39 @@ section[data-testid="stSidebar"] {
     border-radius: 10px;
     font-size: 0.86rem;
     margin-bottom: 1.15rem;
+}
+.pt-meta-strip {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 0.9rem;
+}
+.pt-pill {
+    background: #FFFFFF;
+    border: 1px solid #E2D5C5;
+    color: #3A251D;
+    padding: 0.32rem 0.7rem;
+    border-radius: 999px;
+    font-size: 0.8rem;
+    font-weight: 600;
+}
+.pt-info-box {
+    background: #FFFFFF;
+    border: 1px solid #E6DCD0;
+    border-left: 4px solid #8B5E3C;
+    border-radius: 12px;
+    padding: 0.95rem 1.15rem;
+    margin-bottom: 0.75rem;
+}
+.pt-info-title {
+    font-weight: 700;
+    color: #2A1D17;
+    margin-bottom: 0.25rem;
+}
+.pt-info-body {
+    color: #5A483F;
+    font-size: 0.92rem;
+    line-height: 1.45;
 }
 .pt-kpi {
     background: #FFFFFF;
@@ -234,23 +335,19 @@ section[data-testid="stSidebar"] {
 .pt-side-brand {
     display: flex;
     align-items: center;
-    gap: 10px;
-    margin-bottom: 0.4rem;
+    gap: 11px;
+    margin-bottom: 0.35rem;
 }
 .pt-side-title {
     font-weight: 800;
-    font-size: 1.12rem;
-    color: #2A1D17;
-    line-height: 1.15;
-}
-.pt-side-sub {
-    font-size: 0.75rem;
-    color: #756157;
+    font-size: 1.2rem;
+    color: #FAF6F0;
+    letter-spacing: -0.01em;
 }
 .pt-side-meta {
     font-size: 0.78rem;
-    color: #6B584E;
-    margin-top: 0.6rem;
+    color: #D8C3B0 !important;
+    margin-top: 0.5rem;
     line-height: 1.35;
 }
 .pt-foot {
@@ -277,7 +374,7 @@ LOGO_HERO = (
 
 LOGO_SIDE = (
     '<svg width="36" height="36" viewBox="0 0 44 44" fill="none" xmlns="http://www.w3.org/2000/svg">'
-    '<rect width="44" height="44" rx="11" fill="#2A1D17"/>'
+    '<rect width="44" height="44" rx="11" fill="#8B5E3C" fill-opacity="0.35" stroke="#E8D5C2" stroke-opacity="0.5"/>'
     '<circle cx="22" cy="22" r="10.5" stroke="#FAF6F0" stroke-width="2"/>'
     '<circle cx="22" cy="22" r="4" fill="#E07A5F"/>'
     "</svg>"
@@ -312,9 +409,18 @@ def kpi_box(val, lbl, color):
     return f'<div class="pt-kpi" style="--c:{color}"><div class="pt-kpi-v">{val}</div><div class="pt-kpi-l">{lbl}</div></div>'
 
 
+def info_card(titre, texte):
+    return f'<div class="pt-info-box"><div class="pt-info-title">{titre}</div><div class="pt-info-body">{texte}</div></div>'
+
+
+def meta_strip(items):
+    pills = "".join(f'<span class="pt-pill">{label} : {val}</span>' for label, val in items)
+    return f'<div class="pt-meta-strip">{pills}</div>'
+
+
 with st.sidebar:
     st.markdown(
-        f'<div class="pt-side-brand">{LOGO_SIDE}<div><div class="pt-side-title">PaludiTech</div><div class="pt-side-sub">IA &amp; Vision par Ordinateur</div></div></div>',
+        f'<div class="pt-side-brand">{LOGO_SIDE}<div class="pt-side-title">PaludiTech</div></div>',
         unsafe_allow_html=True,
     )
     st.markdown("---")
@@ -328,7 +434,13 @@ with st.sidebar:
     st.markdown("---")
     module = st.radio(
         T["modules_label"],
-        [T["mod_frottis"], T["mod_cellule"], T["mod_suivi"], T["mod_perf"]],
+        [
+            T["mod_frottis"],
+            T["mod_cellule"],
+            T["mod_suivi"],
+            T["mod_perf"],
+            T["mod_apropos"],
+        ],
     )
     st.markdown("---")
     st.caption(f"🟢 {T['yolo_ok']}" if ETAT["detecteur"] else f"🟠 {T['yolo_ko']}")
@@ -439,6 +551,17 @@ if module == T["mod_frottis"]:
 
         st.markdown(f"### {T['res_sec']}")
         st.markdown(
+            meta_strip(
+                [
+                    (T["res_dossier"], pat.get("id") or "—"),
+                    (T["res_date"], pat.get("date_prelevement") or "—"),
+                    (T["res_seuil"], f"{st_f['confiance']:.2f}"),
+                    (T["res_lames"], str(len(ag["images"]))),
+                ]
+            ),
+            unsafe_allow_html=True,
+        )
+        st.markdown(
             f'<div class="pt-verdict {cls_v}">{ico_v} {titre_d}<span>{detail_d}</span></div>',
             unsafe_allow_html=True,
         )
@@ -527,6 +650,16 @@ elif module == T["mod_cellule"]:
         det_c = f"{T['proba_lbl']} : {r['proba']:.1%} ({T['seuil_lbl']} : {r['seuil']:.2f}) — {r['nom_modele']}"
 
         st.markdown(f"### {T['res_sec']}")
+        st.markdown(
+            meta_strip(
+                [
+                    (T["res_dossier"], pat.get("id") or "—"),
+                    (T["res_date"], pat.get("date_prelevement") or "—"),
+                    (T["res_image"], st_c["nom"] or "—"),
+                ]
+            ),
+            unsafe_allow_html=True,
+        )
         st.markdown(
             f'<div class="pt-verdict {"v-pos" if suspecte else "v-neg"}">{"🔴" if suspecte else "🟢"} {titre_c}<span>{det_c}</span></div>',
             unsafe_allow_html=True,
@@ -632,7 +765,7 @@ elif module == T["mod_suivi"]:
 # ==============================================================================
 # 4. PERFORMANCES MODÈLES
 # ==============================================================================
-else:
+elif module == T["mod_perf"]:
     render_hero(T["t_perf"], T["s_perf"])
     dossier_res = L.DOSSIER_RESULTATS
     dossier_fig = os.path.join(dossier_res, "figures")
@@ -695,6 +828,26 @@ else:
             plt.tight_layout()
             st.pyplot(fig)
             plt.close(fig)
+
+
+# ==============================================================================
+# 5. À PROPOS & GUIDE
+# ==============================================================================
+else:
+    render_hero(T["t_apropos"], T["s_apropos"])
+
+    st.markdown(f"### {T['guide_titre']}")
+    for titre_e, desc_e in T["guide_etapes"]:
+        st.markdown(info_card(titre_e, desc_e), unsafe_allow_html=True)
+
+    st.markdown(f"### {T['metriques_titre']}")
+    for titre_m, desc_m in T["metriques_items"]:
+        st.markdown(info_card(titre_m, desc_m), unsafe_allow_html=True)
+
+    st.markdown(f"### {T['faq_titre']}")
+    for q_faq, r_faq in T["faq_items"]:
+        with st.expander(q_faq):
+            st.write(r_faq)
 
 st.markdown(
     f'<div class="pt-foot">PaludiTech v{VERSION} • Master 1 Intelligence Artificielle</div>',
