@@ -834,4 +834,4 @@ if module == T["mod_frottis"]:
                 with cols_i[idx % len(cols_i)]:
                     st.image(a["image_annotee"], caption=a["nom"], use_container_width=True)
 
-        st.markdown(sec_
+        st.markdown(sec_)
