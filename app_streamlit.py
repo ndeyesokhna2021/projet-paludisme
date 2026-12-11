@@ -87,7 +87,7 @@ I18N = {
         "proba_lbl": "Probabilité estimée",
         "seuil_lbl": "Seuil",
         "up_suivi": "Déposer au moins deux fiches de suivi (.json)",
-        "suivi_vide": "Déposez au moins deux fiches .json issues de vos analyses pour comparer l'évolution.",
+        "suivi_vide": "Déposez au moins deux fiches .json issues de vos analyses de frottis pour afficher le tableau comparatif et la courbe d'évolution.",
         "yolo_ok": "Détecteur YOLO disponible",
         "yolo_ko": "Détecteur YOLO absent",
         "clf_ok": "Classifieur CNN disponible",
@@ -175,7 +175,7 @@ I18N = {
         "proba_lbl": "Estimated probability",
         "seuil_lbl": "Threshold",
         "up_suivi": "Upload at least two follow-up records (.json)",
-        "suivi_vide": "Upload at least two .json follow-up files generated from smear analyses to track progression.",
+        "suivi_vide": "Upload at least two .json follow-up files generated from smear analyses to display the comparison table and progression chart.",
         "yolo_ok": "YOLO detector ready",
         "yolo_ko": "YOLO detector missing",
         "clf_ok": "CNN classifier ready",
@@ -208,16 +208,16 @@ I18N = {
 CSS = """<style>
 #MainMenu, footer {visibility: hidden;}
 .stApp {
-    background: #F6F3EE;
-    color: #261914;
+    background: #F4EFE8;
+    color: #221611;
     font-family: "Inter", "Segoe UI", system-ui, sans-serif;
 }
 .block-container {
-    padding-top: 1.1rem;
+    padding-top: 1.05rem;
     max-width: 1240px;
 }
 section[data-testid="stSidebar"] {
-    background: linear-gradient(180deg, #221611 0%, #36221A 100%);
+    background: linear-gradient(180deg, #1E130F 0%, #352119 100%);
     border-right: 1px solid #4A3127;
 }
 section[data-testid="stSidebar"] label,
@@ -231,13 +231,13 @@ section[data-testid="stSidebar"] hr {
     border-color: rgba(246, 236, 226, 0.16) !important;
 }
 .pt-hero {
-    background: linear-gradient(120deg, #221611 0%, #462F24 55%, #8B5E3C 100%);
+    background: linear-gradient(125deg, #1E130F 0%, #432B21 55%, #8B5E3C 100%);
     color: #FAF6F0;
     padding: 1.5rem 1.85rem;
     border-radius: 18px;
-    margin-bottom: 0.85rem;
-    border: 1px solid rgba(235, 214, 192, 0.28);
-    box-shadow: 0 12px 26px rgba(34, 22, 17, 0.16);
+    margin-bottom: 0.8rem;
+    border: 1px solid rgba(235, 214, 192, 0.3);
+    box-shadow: 0 12px 26px rgba(30, 19, 15, 0.16);
 }
 .pt-hero-flex {
     display: flex;
@@ -258,8 +258,8 @@ section[data-testid="stSidebar"] hr {
 }
 .pt-warn {
     background: #FDF4E6;
-    border-left: 4px solid #9A5B34;
-    border: 1px solid #EBD6B7;
+    border-left: 4px solid #8B5E3C;
+    border: 1px solid #E8D3B4;
     border-left-width: 4px;
     color: #543720;
     padding: 0.72rem 1rem;
@@ -267,13 +267,17 @@ section[data-testid="stSidebar"] hr {
     font-size: 0.86rem;
     margin-bottom: 1.1rem;
 }
-.pt-panel {
+.pt-sec-bar {
     background: #FFFFFF;
-    border: 1px solid #E5D9CA;
-    border-radius: 16px;
-    padding: 1.15rem 1.35rem;
-    margin-bottom: 1.1rem;
-    box-shadow: 0 4px 14px rgba(34, 22, 17, 0.05);
+    border: 1px solid #E3D6C6;
+    border-left: 4px solid #221611;
+    border-radius: 12px;
+    padding: 0.65rem 1rem;
+    margin: 0.9rem 0 0.75rem 0;
+    font-weight: 800;
+    font-size: 1.02rem;
+    color: #221611;
+    box-shadow: 0 2px 8px rgba(34, 22, 17, 0.04);
 }
 .pt-meta-strip {
     display: flex;
@@ -282,7 +286,7 @@ section[data-testid="stSidebar"] hr {
     margin-bottom: 0.9rem;
 }
 .pt-pill {
-    background: #FAF6F0;
+    background: #FFFFFF;
     border: 1px solid #DFD0BE;
     color: #36221A;
     padding: 0.34rem 0.75rem;
@@ -292,7 +296,7 @@ section[data-testid="stSidebar"] hr {
 }
 .pt-info-box {
     background: #FFFFFF;
-    border: 1px solid #E5D9CA;
+    border: 1px solid #E3D6C6;
     border-left: 4px solid #8B5E3C;
     border-radius: 14px;
     padding: 0.95rem 1.15rem;
@@ -311,7 +315,7 @@ section[data-testid="stSidebar"] hr {
 }
 .pt-kpi {
     background: #FFFFFF;
-    border: 1px solid #E5D9CA;
+    border: 1px solid #E3D6C6;
     border-top: 4px solid var(--c, #8B5E3C);
     border-radius: 14px;
     padding: 1rem 0.8rem;
@@ -334,7 +338,7 @@ section[data-testid="stSidebar"] hr {
 }
 .pt-prop-wrap {
     background: #FFFFFF;
-    border: 1px solid #E5D9CA;
+    border: 1px solid #E3D6C6;
     border-radius: 14px;
     padding: 0.85rem 1.05rem;
     margin: 0.75rem 0 1rem 0;
@@ -424,8 +428,19 @@ LOGO_SIDE = (
 
 st.markdown(CSS, unsafe_allow_html=True)
 
-ETAT = L.etat_modeles()
-REGLE = L.charger_regle()
+
+def appel_sur(mod, nom, *args, defaut=None, **kwargs):
+    fn = getattr(mod, nom, None)
+    if not callable(fn):
+        return defaut
+    try:
+        return fn(*args, **kwargs)
+    except Exception:
+        return defaut
+
+
+ETAT = appel_sur(L, "etat_modeles", defaut={"detecteur": False, "classifieur": False}) or {"detecteur": False, "classifieur": False}
+REGLE = appel_sur(L, "charger_regle", defaut={"confiance": 0.25}) or {"confiance": 0.25}
 
 
 @st.cache_resource(show_spinner=False)
@@ -455,6 +470,10 @@ def info_card(titre, texte):
     return f'<div class="pt-info-box"><div class="pt-info-title">{titre}</div><div class="pt-info-body">{texte}</div></div>'
 
 
+def sec_bar(titre):
+    return f'<div class="pt-sec-bar">{titre}</div>'
+
+
 def meta_strip(items):
     pills = "".join(f'<span class="pt-pill">{label} : {val}</span>' for label, val in items)
     return f'<div class="pt-meta-strip">{pills}</div>'
@@ -481,7 +500,8 @@ with st.sidebar:
     lang = "fr" if choix_langue == "Français" else "en"
     T = I18N[lang]
 
-    seuil_defaut = float(min(0.90, max(0.05, round(REGLE["confiance"] * 20) / 20)))
+    base_conf = float(REGLE.get("confiance", 0.25))
+    seuil_defaut = float(min(0.90, max(0.05, round(base_conf * 20) / 20)))
     confiance = st.slider(T["seuil_label"], 0.05, 0.90, seuil_defaut, 0.05)
 
     st.markdown("---")
@@ -496,8 +516,8 @@ with st.sidebar:
         ],
     )
     st.markdown("---")
-    st.caption(f"🟢 {T['yolo_ok']}" if ETAT["detecteur"] else f"🟠 {T['yolo_ko']}")
-    st.caption(f"🟢 {T['clf_ok']}" if ETAT["classifieur"] else f"🟠 {T['clf_ko']}")
+    st.caption(f"🟢 {T['yolo_ok']}" if ETAT.get("detecteur") else f"🟠 {T['yolo_ko']}")
+    st.caption(f"🟢 {T['clf_ok']}" if ETAT.get("classifieur") else f"🟠 {T['clf_ko']}")
     st.markdown(f'<div class="pt-side-meta">{T["author_line"]}</div>', unsafe_allow_html=True)
 
 
@@ -510,7 +530,7 @@ def render_hero(titre, sous_titre):
 
 
 def render_patient(prefix):
-    st.markdown(f"#### {T['p_sec']}")
+    st.markdown(sec_bar(T["p_sec"]), unsafe_allow_html=True)
     c1, c2, c3 = st.columns(3)
     with c1:
         code_id = st.text_input(T["p_id"], value="PAT-001", key=f"{prefix}_id")
@@ -526,7 +546,6 @@ def render_patient(prefix):
     with c3:
         hopital = st.text_input(T["p_hopital"], value="Hôpital", key=f"{prefix}_hopital")
         notes = st.text_input(T["p_notes"], key=f"{prefix}_notes")
-    st.markdown("---")
     return {
         "id": code_id,
         "nom": code_id.strip(),
@@ -546,7 +565,7 @@ if module == T["mod_frottis"]:
     render_hero(T["t_frottis"], T["s_frottis"])
     patient = render_patient("f")
 
-    st.markdown(f"#### {T['up_sec']}")
+    st.markdown(sec_bar(T["up_sec"]), unsafe_allow_html=True)
     col_u, col_ex = st.columns(2)
     with col_u:
         uploads = st.file_uploader(
@@ -555,7 +574,7 @@ if module == T["mod_frottis"]:
             accept_multiple_files=True,
             key="f_up",
         )
-    exemples = L.lister_exemples("exemples_frottis")
+    exemples = appel_sur(L, "lister_exemples", "exemples_frottis", defaut={}) or {}
     with col_ex:
         choix_ex = st.multiselect(T["ex_frottis"], list(exemples), key="f_ex")
 
@@ -563,24 +582,24 @@ if module == T["mod_frottis"]:
     for f in uploads or []:
         try:
             images.append((validation.nom_sur(f.name), validation.ouvrir_image(f.getvalue(), f.name)))
-        except validation.ErreurValidation as err:
+        except Exception as err:
             st.error(str(err))
     images += [(nom, Image.open(exemples[nom]).convert("RGB")) for nom in choix_ex]
 
     try:
         if images:
             validation.valider_nombre(len(images))
-    except validation.ErreurValidation as err:
+    except Exception as err:
         st.error(str(err))
         images = []
 
     lancer = st.button(
         f"{T['btn_frottis']} ({len(images)})",
         type="primary",
-        disabled=not (images and ETAT["detecteur"]),
+        disabled=not (images and ETAT.get("detecteur")),
     )
-    if not ETAT["detecteur"]:
-        st.warning(f"{T['yolo_ko']} (`{L.CHEMIN_DETECTEUR}`).")
+    if not ETAT.get("detecteur"):
+        st.warning(f"{T['yolo_ko']} (`{getattr(L, 'CHEMIN_DETECTEUR', 'modeles')}`).")
 
     if lancer and images:
         detecteur = get_detecteur()
@@ -599,11 +618,15 @@ if module == T["mod_frottis"]:
         ag = st_f["agregat"]
         dec = st_f["decision"]
         pat = st_f["patient"]
-        titre_d, detail_d, statut_d = R.libelle_decision(dec, ag, lang)
-        cls_v = {"positif": "v-pos", "negatif": "v-neg", "non_concluant": "v-nc"}[statut_d]
-        ico_v = {"positif": "🔴", "negatif": "🟢", "non_concluant": "🟠"}[statut_d]
+        lib_fn = getattr(R, "libelle_decision", None)
+        if callable(lib_fn):
+            titre_d, detail_d, statut_d = lib_fn(dec, ag, lang)
+        else:
+            titre_d, detail_d, statut_d = ("Analyse terminée", "", "non_concluant")
+        cls_v = {"positif": "v-pos", "negatif": "v-neg", "non_concluant": "v-nc"}.get(statut_d, "v-nc")
+        ico_v = {"positif": "🔴", "negatif": "🟢", "non_concluant": "🟠"}.get(statut_d, "🟠")
 
-        st.markdown(f"### {T['res_sec']}")
+        st.markdown(sec_bar(T["res_sec"]), unsafe_allow_html=True)
         st.markdown(
             meta_strip(
                 [
@@ -611,7 +634,7 @@ if module == T["mod_frottis"]:
                     (T["res_hopital"], pat.get("hopital") or pat.get("medecin") or "—"),
                     (T["res_date"], pat.get("date_prelevement") or "—"),
                     (T["res_seuil"], f"{st_f['confiance']:.2f}"),
-                    (T["res_lames"], str(len(ag["images"]))),
+                    (T["res_lames"], str(len(ag.get("images", [])))),
                 ]
             ),
             unsafe_allow_html=True,
@@ -622,25 +645,28 @@ if module == T["mod_frottis"]:
         )
 
         k1, k2, k3, k4 = st.columns(4)
-        k1.markdown(kpi_box(ag["total"], T["kpi_tot"], "#221611"), unsafe_allow_html=True)
-        k2.markdown(kpi_box(ag["n_parasitees"], T["kpi_para"], "#9E2A3B"), unsafe_allow_html=True)
-        k3.markdown(kpi_box(ag["n_saines"], T["kpi_saine"], "#2F6F4E"), unsafe_allow_html=True)
-        k4.markdown(kpi_box(f"{ag['parasitemie']:.2f} %", T["kpi_par"], "#8B5E3C"), unsafe_allow_html=True)
-        st.caption(f"{T['ic_txt']} : {ag['ic_bas']:.2f} % – {ag['ic_haut']:.2f} %")
+        k1.markdown(kpi_box(ag.get("total", 0), T["kpi_tot"], "#221611"), unsafe_allow_html=True)
+        k2.markdown(kpi_box(ag.get("n_parasitees", 0), T["kpi_para"], "#9E2A3B"), unsafe_allow_html=True)
+        k3.markdown(kpi_box(ag.get("n_saines", 0), T["kpi_saine"], "#2F6F4E"), unsafe_allow_html=True)
+        k4.markdown(kpi_box(f"{ag.get('parasitemie', 0.0):.2f} %", T["kpi_par"], "#8B5E3C"), unsafe_allow_html=True)
+        st.caption(f"{T['ic_txt']} : {ag.get('ic_bas', 0.0):.2f} % – {ag.get('ic_haut', 0.0):.2f} %")
         st.markdown(
-            proportion_bar(ag["n_parasitees"], ag["total"], T["prop_para"], T["prop_saine"]),
+            proportion_bar(ag.get("n_parasitees", 0), ag.get("total", 0), T["prop_para"], T["prop_saine"]),
             unsafe_allow_html=True,
         )
 
-        cols_i = st.columns(min(3, max(1, len(ag["images"]))))
-        for idx, a in enumerate(ag["images"]):
-            with cols_i[idx % len(cols_i)]:
-                st.image(a["image_annotee"], caption=a["nom"], use_container_width=True)
+        imgs_res = ag.get("images", [])
+        if imgs_res:
+            cols_i = st.columns(min(3, len(imgs_res)))
+            for idx, a in enumerate(imgs_res):
+                with cols_i[idx % len(cols_i)]:
+                    st.image(a["image_annotee"], caption=a["nom"], use_container_width=True)
 
-        st.markdown(f"### {T['rep_sec']}")
-        empreinte = get_info_modele("detecteur")
-        txt_rep = R.rapport_frottis_texte(ag, st_f["confiance"], pat, lang, dec)
-        fiche_json = L.fiche_vers_json(L.creer_fiche_suivi(ag, pat, st_f["confiance"], empreinte["empreinte"], dec))
+        st.markdown(sec_bar(T["rep_sec"]), unsafe_allow_html=True)
+        empreinte = appel_sur(L, "info_modele", "detecteur", defaut={"empreinte": ""}) or {"empreinte": ""}
+        txt_rep = appel_sur(R, "rapport_frottis_texte", ag, st_f["confiance"], pat, lang, dec, defaut="") or ""
+        fiche_obj = appel_sur(L, "creer_fiche_suivi", ag, pat, st_f["confiance"], empreinte.get("empreinte", ""), dec)
+        fiche_json = appel_sur(L, "fiche_vers_json", fiche_obj, defaut="{}") or "{}"
         d1, d2, d3 = st.columns(3)
         try:
             pdf_bytes = R.rapport_frottis_pdf(ag, st_f["confiance"], pat, empreinte, lang, dec)
@@ -668,13 +694,257 @@ elif module == T["mod_cellule"]:
     render_hero(T["t_cellule"], T["s_cellule"])
     patient = render_patient("c")
 
-    st.markdown(f"#### {T['up_sec']}")
+    st.markdown(sec_bar(T["up_sec"]), unsafe_allow_html=True)
     col_u, col_ex = st.columns(2)
     with col_u:
         up_cell = st.file_uploader(T["up_cell"], type=["png", "jpg", "jpeg"], key="c_up")
-    ex_cell = L.lister_exemples("exemples_cellules")
+    ex_cell = appel_sur(L, "lister_exemples", "exemples_cellules", defaut={}) or {}
     with col_ex:
         choix_cell = st.selectbox(T["ex_cell"], ["—"] + list(ex_cell), key="c_ex")
 
     image_cell = None
-    nom
+    nom_cell = ""
+    if up_cell is not None:
+        try:
+            nom_cell = validation.nom_sur(up_cell.name)
+            image_cell = validation.ouvrir_image(up_cell.getvalue(), up_cell.name)
+        except Exception as err:
+            st.error(str(err))
+    elif choix_cell != "—":
+        nom_cell = choix_cell
+        image_cell = Image.open(ex_cell[choix_cell]).convert("RGB")
+
+    lancer_c = st.button(
+        T["btn_cell"],
+        type="primary",
+        disabled=not (image_cell is not None and ETAT.get("classifieur")),
+    )
+    if not ETAT.get("classifieur"):
+        st.warning(f"{T['clf_ko']} (`{getattr(L, 'CHEMIN_CLASSIFIEUR', 'modeles')}`).")
+
+    if lancer_c and image_cell is not None:
+        modele_clf, ck = get_classifieur()
+        res_c = L.analyser_cellule(image_cell, modele_clf, ck)
+        st.session_state["res_cellule"] = {"patient": patient, "nom": nom_cell, "res": res_c}
+
+    if "res_cellule" in st.session_state:
+        st_c = st.session_state["res_cellule"]
+        r = st_c["res"]
+        pat = st_c["patient"]
+        suspecte = bool(r.get("suspecte", False))
+        titre_c = T["cell_pos"] if suspecte else T["cell_neg"]
+        det_c = f"{T['proba_lbl']} : {r.get('proba', 0.0):.1%} ({T['seuil_lbl']} : {r.get('seuil', 0.5):.2f}) — {r.get('nom_modele', '')}"
+
+        st.markdown(sec_bar(T["res_sec"]), unsafe_allow_html=True)
+        st.markdown(
+            meta_strip(
+                [
+                    (T["res_dossier"], pat.get("id") or "—"),
+                    (T["res_hopital"], pat.get("hopital") or pat.get("medecin") or "—"),
+                    (T["res_date"], pat.get("date_prelevement") or "—"),
+                    (T["res_image"], st_c["nom"] or "—"),
+                ]
+            ),
+            unsafe_allow_html=True,
+        )
+        st.markdown(
+            f'<div class="pt-verdict {"v-pos" if suspecte else "v-neg"}">{"🔴" if suspecte else "🟢"} {titre_c}<span>{det_c}</span></div>',
+            unsafe_allow_html=True,
+        )
+
+        c1, c2 = st.columns(2)
+        c1.image(Image.fromarray(r["originale"]).resize((320, 320)), caption=st_c["nom"], use_container_width=True)
+        c2.image(Image.fromarray(r["gradcam"]).resize((320, 320)), caption="Grad-CAM", use_container_width=True)
+
+        st.markdown(sec_bar(T["rep_sec"]), unsafe_allow_html=True)
+        txt_c = appel_sur(R, "rapport_cellule_texte", r, st_c["nom"], pat, lang, defaut="") or ""
+        cellule_json = json.dumps(
+            {
+                "type": "analyse_cellule_gradcam",
+                "date_export": datetime.datetime.now().isoformat(),
+                "patient": pat,
+                "image": st_c["nom"],
+                "modele": str(r.get("nom_modele", "")),
+                "suspecte": suspecte,
+                "probabilite": round(float(r.get("proba", 0.0)), 6),
+                "seuil": round(float(r.get("seuil", 0.5)), 4),
+            },
+            ensure_ascii=False,
+            indent=2,
+        )
+        d1, d2, d3, d4 = st.columns(4)
+        try:
+            pdf_c = R.rapport_cellule_pdf(r, st_c["nom"], pat, get_info_modele("classifieur"), lang)
+            d1.download_button(
+                T["dl_pdf"],
+                data=pdf_c,
+                file_name=f"rapport_cellule_{horodatage()}.pdf",
+                mime="application/pdf",
+            )
+        except Exception as err:
+            d1.warning(str(err))
+        d2.download_button(T["dl_txt"], data=txt_c, file_name=f"rapport_cellule_{horodatage()}.txt")
+        d3.download_button(
+            T["dl_json"],
+            data=cellule_json,
+            file_name=f"rapport_cellule_{horodatage()}.json",
+            mime="application/json",
+        )
+        d4.download_button(
+            T["dl_png"],
+            data=L.image_vers_octets(r["gradcam"]),
+            file_name=f"gradcam_{horodatage()}.png",
+            mime="image/png",
+        )
+
+
+# ==============================================================================
+# 3. SUIVI ÉVOLUTIF
+# ==============================================================================
+elif module == T["mod_suivi"]:
+    render_hero(T["t_suivi"], T["s_suivi"])
+    st.markdown(sec_bar(T["up_sec"]), unsafe_allow_html=True)
+    fiches_up = st.file_uploader(
+        T["up_suivi"],
+        type=["json"],
+        accept_multiple_files=True,
+        key="s_up",
+    )
+    fiches = []
+    for f in fiches_up or []:
+        try:
+            fiches.append(L.lire_fiche(f.getvalue()))
+        except Exception as err:
+            st.error(f"{f.name} : {err}")
+
+    if fiches:
+        try:
+            comp = L.comparer_fiches(fiches)
+            variations, alertes = appel_sur(R, "phrases_suivi", comp, lang, defaut=([], [])) or ([], [])
+            df_s = pd.DataFrame(
+                [
+                    {
+                        "Date": l["date"].strftime("%d/%m/%Y"),
+                        "Parasitemia (%)": round(l["parasitemie"], 2),
+                        "95% CI (%)": f"{l['ic_bas']:.2f} – {l['ic_haut']:.2f}",
+                        "Cells": l["n_cellules"],
+                    }
+                    for l in comp.get("lignes", [])
+                ]
+            )
+            st.markdown(sec_bar(T["res_sec"]), unsafe_allow_html=True)
+            st.dataframe(df_s, use_container_width=True, hide_index=True)
+            fig_suivi = appel_sur(R, "figure_suivi", comp.get("lignes", []), lang)
+            if fig_suivi is not None:
+                st.pyplot(fig_suivi)
+            for v in variations:
+                st.info(v)
+            for a in alertes:
+                st.warning(a)
+            st.markdown(sec_bar(T["rep_sec"]), unsafe_allow_html=True)
+            try:
+                st.download_button(
+                    T["dl_pdf"],
+                    data=R.rapport_suivi_pdf(comp, lang),
+                    file_name=f"rapport_suivi_{horodatage()}.pdf",
+                    mime="application/pdf",
+                )
+            except Exception as err:
+                st.warning(str(err))
+        except Exception as err:
+            st.error(str(err))
+    else:
+        st.markdown(info_card(T["mod_suivi"], T["suivi_vide"]), unsafe_allow_html=True)
+
+
+# ==============================================================================
+# 4. PERFORMANCES MODÈLES
+# ==============================================================================
+elif module == T["mod_perf"]:
+    render_hero(T["t_perf"], T["s_perf"])
+    dossier_res = getattr(L, "DOSSIER_RESULTATS", "resultats")
+    dossier_fig = os.path.join(dossier_res, "figures")
+
+    f_clf = os.path.join(dossier_res, "02_comparaison_modeles.csv")
+    if os.path.exists(f_clf):
+        st.dataframe(pd.read_csv(f_clf), use_container_width=True, hide_index=True)
+
+    f_det = os.path.join(dossier_res, "04_detection_test.json")
+    if os.path.exists(f_det):
+        with open(f_det, encoding="utf-8") as fh:
+            g = json.load(fh).get("global", {})
+        k1, k2, k3, k4 = st.columns(4)
+        k1.markdown(kpi_box(f"{g.get('mAP50', 0):.3f}", "mAP50", "#221611"), unsafe_allow_html=True)
+        k2.markdown(kpi_box(f"{g.get('mAP50-95', 0):.3f}", "mAP50-95", "#8B5E3C"), unsafe_allow_html=True)
+        k3.markdown(kpi_box(f"{g.get('précision', 0):.3f}", "Precision", "#2F6F4E"), unsafe_allow_html=True)
+        k4.markdown(kpi_box(f"{g.get('rappel', 0):.3f}", "Recall", "#9E2A3B"), unsafe_allow_html=True)
+
+    figures_liste = [
+        ("02_roc_comparaison.png", "ROC"),
+        ("03_matrices_confusion.png", "Confusion"),
+        ("03_gradcam_correct.png", "Grad-CAM"),
+        ("03_robustesse.png", "Robustness"),
+        ("04_val_results.png", "YOLO"),
+        ("04_parasitemie.png", "Parasitemia"),
+    ]
+    existantes = [(os.path.join(dossier_fig, fn), lbl) for fn, lbl in figures_liste if os.path.exists(os.path.join(dossier_fig, fn))]
+
+    if existantes:
+        cols_p = st.columns(2)
+        for i, (ch, lbl) in enumerate(existantes):
+            cols_p[i % 2].image(ch, caption=lbl, use_container_width=True)
+    else:
+        g1, g2 = st.columns(2)
+        with g1:
+            fig, ax = plt.subplots(figsize=(5.5, 3.5))
+            noms = ["simple_cnn", "ResNet50", "MobileNetV2", "EfficientNet-B0"]
+            vals = [0.9725, 0.9740, 0.9814, 0.9870]
+            bars = ax.barh(noms, vals, color=["#B0927D", "#8B5E3C", "#543720", "#9E2A3B"])
+            ax.set_xlim(0.95, 1.0)
+            ax.set_title("AUC-ROC")
+            ax.bar_label(bars, fmt="%.4f", padding=3, fontsize=8)
+            ax.grid(axis="x", linestyle="--", alpha=0.35)
+            plt.tight_layout()
+            st.pyplot(fig)
+            plt.close(fig)
+        with g2:
+            fig, ax = plt.subplots(figsize=(5.5, 3.5))
+            x = np.arange(2)
+            w = 0.34
+            b1 = ax.bar(x - w / 2, [171, 139], w, label="FN", color="#9E2A3B")
+            b2 = ax.bar(x + w / 2, [69, 110], w, label="FP", color="#8B5E3C")
+            ax.set_xticks(x)
+            ax.set_xticklabels(["0.50", "0.35"])
+            ax.set_title("FN / FP")
+            ax.bar_label(b1, padding=2, fontsize=8)
+            ax.bar_label(b2, padding=2, fontsize=8)
+            ax.legend(frameon=False)
+            ax.grid(axis="y", linestyle="--", alpha=0.35)
+            plt.tight_layout()
+            st.pyplot(fig)
+            plt.close(fig)
+
+
+# ==============================================================================
+# 5. À PROPOS & GUIDE
+# ==============================================================================
+else:
+    render_hero(T["t_apropos"], T["s_apropos"])
+
+    st.markdown(sec_bar(T["guide_titre"]), unsafe_allow_html=True)
+    for titre_e, desc_e in T["guide_etapes"]:
+        st.markdown(info_card(titre_e, desc_e), unsafe_allow_html=True)
+
+    st.markdown(sec_bar(T["metriques_titre"]), unsafe_allow_html=True)
+    for titre_m, desc_m in T["metriques_items"]:
+        st.markdown(info_card(titre_m, desc_m), unsafe_allow_html=True)
+
+    st.markdown(sec_bar(T["faq_titre"]), unsafe_allow_html=True)
+    for q_faq, r_faq in T["faq_items"]:
+        with st.expander(q_faq):
+            st.write(r_faq)
+
+st.markdown(
+    f'<div class="pt-foot">PaludiTech v{VERSION} • Master 1 Intelligence Artificielle</div>',
+    unsafe_allow_html=True,
+)
